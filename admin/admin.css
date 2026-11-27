@@ -18,7 +18,15 @@
   font-family: var(--davipay-font);
   color: var(--davipay-text);
   max-width: 100%;
-  margin: 24px 20px 0 0;
+  margin: 16px 12px 0 0;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.davipay-sc-admin-wrap *,
+.davipay-sc-admin-wrap *::before,
+.davipay-sc-admin-wrap *::after {
+  box-sizing: border-box;
 }
 
 .davipay-sc-admin-header {
@@ -198,15 +206,26 @@ code#davipay-sc-shortcode {
   font-size: 13px;
   font-weight: 500;
   color: var(--davipay-text);
-  padding: 18px 16px 18px 24px;
-  width: 240px;
+  padding: 14px 16px 6px;
+  width: 100%;
   vertical-align: top;
 }
 
 .davipay-sc-admin-wrap .form-table td {
-  padding: 16px 24px 16px 12px;
+  padding: 0 16px 16px;
   font-size: 13px;
   color: var(--davipay-text-muted);
+}
+
+@media (min-width: 783px) {
+  .davipay-sc-admin-wrap .form-table th {
+    padding: 18px 16px 18px 24px;
+    width: 240px;
+  }
+
+  .davipay-sc-admin-wrap .form-table td {
+    padding: 16px 24px 16px 12px;
+  }
 }
 
 .davipay-sc-admin-wrap .form-table td .description {

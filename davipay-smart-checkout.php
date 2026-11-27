@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.19
+ * Version: 1.3.23
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.19');
+define('DAVIPAY_SCS_VERSION', '1.3.23');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -37,10 +37,11 @@ function davipay_scs_check_github_update($transient)
   $remote_info = get_transient('davipay_scs_github_main_info');
 
   if ($remote_info === false) {
-    $raw_url  = 'https://raw.githubusercontent.com/' . DAVIPAY_SCS_GITHUB_REPO . '/main/davipay-smart-checkout.php';
-    $response = wp_remote_get($raw_url, [
+    $api_url  = 'https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/releases/latest';
+    $response = wp_remote_get($api_url, [
       'timeout' => 10,
       'headers' => [
+        'Accept'     => 'application/vnd.github+json',
         'User-Agent' => 'WordPress/' . get_bloginfo('version') . '; ' . home_url(),
       ],
     ]);
@@ -48,58 +49,41 @@ function davipay_scs_check_github_update($transient)
     if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200)
       return $transient;
 
-    $body = wp_remote_retrieve_body($response);
-    if (!preg_match('/^\s*\*\s*Version:\s*([^\r\n]+)/m', $body, $m))
+    $release = json_decode(wp_remote_retrieve_body($response), true);
+    if (empty($release) || !is_array($release) || empty($release['tag_name']))
       return $transient;
 
-    $remote_info = [
-      'version' => trim($m[1]),
-      'sha'     => '',
-      'package' => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/archive/refs/heads/main.zip',
-    ];
-
-    $commit_res = wp_remote_get('https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/commits/main', [
-      'timeout' => 10,
-      'headers' => [
-        'Accept'     => 'application/vnd.github+json',
-        'User-Agent' => 'WordPress/' . get_bloginfo('version') . '; ' . home_url(),
-      ],
-    ]);
-    if (!is_wp_error($commit_res) && wp_remote_retrieve_response_code($commit_res) === 200) {
-      $commit_json = json_decode(wp_remote_retrieve_body($commit_res), true);
-      if (!empty($commit_json['sha'])) {
-        $remote_info['sha'] = substr($commit_json['sha'], 0, 7);
-      }
+    $package = $release['zipball_url'] ?? '';
+    if (!empty($release['assets'][0]['browser_download_url'])) {
+      $package = $release['assets'][0]['browser_download_url'];
     }
 
+    $remote_info = [
+      'version' => ltrim((string) $release['tag_name'], 'v'),
+      'package' => $package,
+    ];
     set_transient('davipay_scs_github_main_info', $remote_info, 6 * HOUR_IN_SECONDS);
   }
 
   $latest_version = $remote_info['version'] ?? '0.0.0';
-  $remote_sha     = $remote_info['sha'] ?? '';
-  $installed_sha  = get_option('davipay_scs_installed_sha', '');
-  $has_new_ver    = version_compare($latest_version, DAVIPAY_SCS_VERSION, '>');
-  $has_new_commit = $remote_sha !== '' && $remote_sha !== $installed_sha;
 
-  if (!$has_new_ver && !$has_new_commit) {
+  if (!version_compare($latest_version, DAVIPAY_SCS_VERSION, '>') || empty($remote_info['package'])) {
     $transient->no_update[$plugin_slug] = (object) [
       'id'          => $plugin_slug,
       'slug'        => 'davipay-smart-checkout',
       'plugin'      => $plugin_slug,
       'new_version' => DAVIPAY_SCS_VERSION,
-      'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO,
+      'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/releases/latest',
       'package'     => '',
     ];
     return $transient;
   }
 
-  $display_version = $has_new_ver ? $latest_version : (DAVIPAY_SCS_VERSION . '+' . $remote_sha);
-
   $transient->response[$plugin_slug] = (object) [
     'slug'        => 'davipay-smart-checkout',
     'plugin'      => $plugin_slug,
-    'new_version' => $display_version,
-    'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO,
+    'new_version' => $latest_version,
+    'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/releases/latest',
     'package'     => $remote_info['package'],
     'icons'       => [],
     'banners'     => [],
@@ -917,36 +901,36 @@ function davipay_scs_field_limits()
   $s = davipay_scs_get_settings();
   $key = esc_attr(DAVIPAY_SCS_OPT_KEY);
   ?>
-  <div class="davipay-sc-limits-container" style="max-width: 560px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px;">
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 12px;">
+  <div class="davipay-sc-limits-container" style="max-width: 600px; background: #fafafa; border: 1px solid #e4e4e7; padding: 16px; border-radius: 8px;">
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 12px;">
       <div>
-        <span style="font-weight: 600; color: #2b3990; display: block; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Pesos Colombianos (COP)</span>
-        <div style="margin-bottom: 8px;">
-          <label style="font-size: 12px; font-weight: 500; color: #64748b;">Monto Mínimo</label>
+        <span style="font-size: 13px; font-weight: 600; color: #09090b; display: block; margin-bottom: 8px; border-bottom: 1px solid #e4e4e7; padding-bottom: 6px;">Pesos Colombianos (COP)</span>
+        <div style="margin-bottom: 10px;">
+          <label style="font-size: 12px; font-weight: 500; color: #71717a;">Monto Mínimo</label>
           <input type="text" class="regular-text davipay-sc-amount-input" data-currency="COP" name="<?php echo $key; ?>[cop_min]"
             value="<?php echo number_format((float)$s['cop_min'], 0, '', '.'); ?>" style="margin-top: 4px;" />
         </div>
         <div>
-          <label style="font-size: 12px; font-weight: 500; color: #64748b;">Monto Máximo</label>
+          <label style="font-size: 12px; font-weight: 500; color: #71717a;">Monto Máximo</label>
           <input type="text" class="regular-text davipay-sc-amount-input" data-currency="COP" name="<?php echo $key; ?>[cop_max]"
             value="<?php echo number_format((float)$s['cop_max'], 0, '', '.'); ?>" style="margin-top: 4px;" />
         </div>
       </div>
       <div>
-        <span style="font-weight: 600; color: #2b3990; display: block; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Dólares Americanos (USD)</span>
-        <div style="margin-bottom: 8px;">
-          <label style="font-size: 12px; font-weight: 500; color: #64748b;">Monto Mínimo</label>
+        <span style="font-size: 13px; font-weight: 600; color: #09090b; display: block; margin-bottom: 8px; border-bottom: 1px solid #e4e4e7; padding-bottom: 6px;">Dólares Americanos (USD)</span>
+        <div style="margin-bottom: 10px;">
+          <label style="font-size: 12px; font-weight: 500; color: #71717a;">Monto Mínimo</label>
           <input type="text" class="regular-text davipay-sc-amount-input" data-currency="USD" name="<?php echo $key; ?>[usd_min]"
-            value="<?php echo number_format((float)$s['usd_min'], 2, '.', ','); ?>" disabled style="margin-top: 4px;" />
+            value="<?php echo number_format((float)$s['usd_min'], 2, '.', ','); ?>" disabled style="margin-top: 4px; background: #f4f4f5; color: #71717a;" />
         </div>
         <div>
-          <label style="font-size: 12px; font-weight: 500; color: #64748b;">Monto Máximo</label>
+          <label style="font-size: 12px; font-weight: 500; color: #71717a;">Monto Máximo</label>
           <input type="text" class="regular-text davipay-sc-amount-input" data-currency="USD" name="<?php echo $key; ?>[usd_max]"
-            value="<?php echo number_format((float)$s['usd_max'], 2, '.', ','); ?>" disabled style="margin-top: 4px;" />
+            value="<?php echo number_format((float)$s['usd_max'], 2, '.', ','); ?>" disabled style="margin-top: 4px; background: #f4f4f5; color: #71717a;" />
         </div>
       </div>
     </div>
-    <p class="description" style="margin: 0; padding-top: 8px; border-top: 1px solid #e2e8f0;">
+    <p class="description" style="margin: 0; padding-top: 10px; border-top: 1px solid #e4e4e7; color: #71717a;">
       COP siempre editable. USD se calcula automáticamente desde COP usando la TRM del día.
     </p>
   </div>
