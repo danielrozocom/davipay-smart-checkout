@@ -99,6 +99,57 @@ function davipay_scs_fix_upgrade_folder($source, $remote_source, $upgrader, $hoo
 }
 
 /**
+ * Add "Comprobar actualizaciones" link in the Plugins list row.
+ */
+add_filter('plugin_row_meta', 'davipay_scs_plugin_row_meta', 10, 2);
+function davipay_scs_plugin_row_meta($links, $file)
+{
+  if ($file !== plugin_basename(__FILE__))
+    return $links;
+
+  $url = wp_nonce_url(
+    admin_url('plugins.php?davipay_scs_check_update=1'),
+    'davipay_scs_check_update_nonce'
+  );
+  $links[] = '<a href="' . esc_url($url) . '">Comprobar actualizaciones</a>';
+  return $links;
+}
+
+/**
+ * Handle manual update check from the Plugins page.
+ */
+add_action('admin_init', 'davipay_scs_handle_manual_update_check');
+function davipay_scs_handle_manual_update_check()
+{
+  if (!isset($_GET['davipay_scs_check_update']) || !current_user_can('update_plugins'))
+    return;
+
+  check_admin_referer('davipay_scs_check_update_nonce');
+
+  delete_site_transient('update_plugins');
+  wp_update_plugins();
+
+  wp_safe_redirect(admin_url('plugins.php?davipay_scs_checked=1'));
+  exit;
+}
+
+add_action('admin_notices', 'davipay_scs_manual_update_notice');
+function davipay_scs_manual_update_notice()
+{
+  if (!isset($_GET['davipay_scs_checked']))
+    return;
+
+  $transient = get_site_transient('update_plugins');
+  $slug = plugin_basename(__FILE__);
+  if (!empty($transient->response[$slug])) {
+    $new_ver = esc_html($transient->response[$slug]->new_version);
+    echo '<div class="notice notice-info is-dismissible"><p><strong>DaviPay Smart Checkout:</strong> Hay una nueva versión disponible (v' . $new_ver . ').</p></div>';
+  } else {
+    echo '<div class="notice notice-success is-dismissible"><p><strong>DaviPay Smart Checkout:</strong> Ya tienes la última versión instalada (v' . esc_html(DAVIPAY_SCS_VERSION) . ').</p></div>';
+  }
+}
+
+/**
  * Show plugin info popup in WordPress (Detalles de la versión link).
  */
 add_filter('plugins_api', 'davipay_scs_plugin_info', 20, 3);
