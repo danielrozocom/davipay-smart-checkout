@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.10
+ * Version: 1.3.12
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.10');
+define('DAVIPAY_SCS_VERSION', '1.3.12');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -589,21 +589,24 @@ add_action('admin_init', function () {
     'davipay-smart-checkout'
   );
 
-  add_settings_field('mode', 'Modo (desktop)', 'davipay_scs_field_mode', 'davipay-smart-checkout', 'davipay_scs_main');
+  // Credenciales y entorno
+  add_settings_field('davipay_keys', 'Credenciales DaviPay', 'davipay_scs_field_davipay_keys', 'davipay-smart-checkout', 'davipay_scs_main');
   add_settings_field('test', 'Entorno', 'davipay_scs_field_test', 'davipay-smart-checkout', 'davipay_scs_main');
-  add_settings_field('button_text', 'Texto del botón', 'davipay_scs_field_button', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('mode', 'Modo (desktop)', 'davipay_scs_field_mode', 'davipay-smart-checkout', 'davipay_scs_main');
+
+  // Botón y apariencia
+  add_settings_field('button_text', 'Botón de pago', 'davipay_scs_field_button', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('primary_color', 'Color del botón', 'davipay_scs_field_primary', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('font_mode', 'Fuente', 'davipay_scs_field_font_mode', 'davipay-smart-checkout', 'davipay_scs_main');
+
+  // Datos de la transacción
   add_settings_field('payment_name', 'Nombre del pago', 'davipay_scs_field_payment_name', 'davipay-smart-checkout', 'davipay_scs_main');
   add_settings_field('payment_description', 'Descripción del pago', 'davipay_scs_field_payment_description', 'davipay-smart-checkout', 'davipay_scs_main');
   add_settings_field('url_response', 'URL de Respuesta', 'davipay_scs_field_url_response', 'davipay-smart-checkout', 'davipay_scs_main');
-  add_settings_field('primary_color', 'Color del botón', 'davipay_scs_field_primary', 'davipay-smart-checkout', 'davipay_scs_main');
 
-  add_settings_field('davipay_keys', 'Credenciales DaviPay', 'davipay_scs_field_davipay_keys', 'davipay-smart-checkout', 'davipay_scs_main');
-
-  add_settings_field('font_mode', 'Fuente', 'davipay_scs_field_font_mode', 'davipay-smart-checkout', 'davipay_scs_main');
-
+  // Divisa y límites
   add_settings_field('default_currency', 'Divisa por defecto', 'davipay_scs_field_currency', 'davipay-smart-checkout', 'davipay_scs_main');
   add_settings_field('show_currency', 'Mostrar selector de divisa', 'davipay_scs_field_show_currency', 'davipay-smart-checkout', 'davipay_scs_main');
-
   add_settings_field('limits', 'Límites de Pago (Mínimo y Máximo)', 'davipay_scs_field_limits', 'davipay-smart-checkout', 'davipay_scs_main');
   add_settings_field('auto_usd_limits', 'USD (automático)', 'davipay_scs_field_auto_usd_limits_forced', 'davipay-smart-checkout', 'davipay_scs_main');
 });
@@ -1128,9 +1131,9 @@ add_shortcode('davipay_response', function () {
   ob_start();
   ?>
   <div class="davipay-sc-wrap" style="--davipay-font: <?php echo esc_attr($font_family); ?>; --davipay-primary: <?php echo esc_attr($s['primary_color']); ?>;">
-    <div class="davipay-sc-card" style="max-width:480px;margin:0 auto;padding:24px;border:1px solid #e4e4e7;border-radius:10px;background:#fff;font-family:var(--davipay-font);">
+    <div class="davipay-sc-card" style="max-width:520px;margin:0 auto;padding:28px;border:1px solid #e4e4e7;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.04);font-family:var(--davipay-font);">
       <?php if (!$ref): ?>
-        <p style="margin:0;color:#71717a;font-size:14px;">No se encontró referencia de pago (<code>ref_payco</code>) en la URL.</p>
+        <p style="margin:0;color:#71717a;font-size:14px;text-align:center;">No se encontró referencia de pago (<code>ref_payco</code>) en la URL.</p>
       <?php else:
         $res = wp_remote_get('https://secure.epayco.co/validation/v1/reference/' . rawurlencode($ref), ['timeout' => 15]);
         $data = [];
@@ -1142,20 +1145,34 @@ add_shortcode('davipay_response', function () {
         $code   = (int) ($data['x_cod_response'] ?? 0);
         $badge_bg = $code === 1 ? '#ecfdf5' : ($code === 3 ? '#fffbeb' : '#fef2f2');
         $badge_fg = $code === 1 ? '#065f46' : ($code === 3 ? '#92400e' : '#991b1b');
+        $status_icon = $code === 1
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>'
+          : ($code === 3
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>');
       ?>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-          <strong style="font-size:16px;color:#09090b;">Resumen de tu pago</strong>
-          <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:<?php echo esc_attr($badge_bg); ?>;color:<?php echo esc_attr($badge_fg); ?>;">
-            <?php echo esc_html($status); ?>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #f4f4f5;">
+          <strong style="font-size:17px;font-weight:600;color:#09090b;">Resumen de tu pago</strong>
+          <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;background:<?php echo esc_attr($badge_bg); ?>;color:<?php echo esc_attr($badge_fg); ?>;">
+            <?php echo $status_icon . esc_html($status); ?>
           </span>
         </div>
-        <?php if (!empty($data)): ?>
-          <div style="font-size:13px;color:#3f3f46;line-height:1.7;">
-            <div><strong>Referencia:</strong> <?php echo esc_html($data['x_ref_payco'] ?? $ref); ?></div>
-            <div><strong>Monto:</strong> <?php echo esc_html(($data['x_amount'] ?? '') . ' ' . ($data['x_currency_code'] ?? '')); ?></div>
-            <div><strong>Descripción:</strong> <?php echo esc_html($data['x_description'] ?? ''); ?></div>
-            <div><strong>Método:</strong> <?php echo esc_html($data['x_franchise'] ?? 'DaviPay'); ?></div>
-            <div><strong>Fecha:</strong> <?php echo esc_html($data['x_transaction_date'] ?? ''); ?></div>
+        <?php if (!empty($data)):
+          $rows = [
+            ['Referencia', $data['x_ref_payco'] ?? $ref, '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>'],
+            ['Monto', trim(($data['x_amount'] ?? '') . ' ' . ($data['x_currency_code'] ?? '')), '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>'],
+            ['Descripción', $data['x_description'] ?? '', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>'],
+            ['Método', $data['x_franchise'] ?? 'DaviPay', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>'],
+            ['Fecha', $data['x_transaction_date'] ?? '', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>'],
+          ];
+        ?>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+            <?php foreach ($rows as $row): ?>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed #f4f4f5;">
+                <span style="display:inline-flex;align-items:center;gap:8px;color:#71717a;"><?php echo $row[2] . esc_html($row[0]); ?></span>
+                <strong style="color:#09090b;font-weight:500;text-align:right;"><?php echo esc_html($row[1]); ?></strong>
+              </div>
+            <?php endforeach; ?>
           </div>
         <?php else: ?>
           <p style="margin:0;color:#71717a;font-size:13px;">No pudimos consultar el detalle de la referencia <code><?php echo esc_html($ref); ?></code> en este momento.</p>
