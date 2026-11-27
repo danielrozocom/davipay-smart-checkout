@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.2
+ * Version: 1.3.3
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.2');
+define('DAVIPAY_SCS_VERSION', '1.3.3');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -64,8 +64,17 @@ function davipay_scs_check_github_update($transient)
     }
   }
 
-  if (!$latest_tag || !version_compare($latest_version, DAVIPAY_SCS_VERSION, '>'))
+  if (!$latest_tag || !version_compare($latest_version, DAVIPAY_SCS_VERSION, '>')) {
+    $transient->no_update[$plugin_slug] = (object) [
+      'id'          => $plugin_slug,
+      'slug'        => 'davipay-smart-checkout',
+      'plugin'      => $plugin_slug,
+      'new_version' => DAVIPAY_SCS_VERSION,
+      'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO,
+      'package'     => '',
+    ];
     return $transient;
+  }
 
   $transient->response[$plugin_slug] = (object) [
     'slug'        => 'davipay-smart-checkout',
