@@ -2,7 +2,7 @@
 (function(){
   function initColor(){
     if (window.jQuery && jQuery.fn && jQuery.fn.wpColorPicker){
-      jQuery('.epayco-color-field').wpColorPicker();
+      jQuery('.davipay-color-field').wpColorPicker();
     }
   }
 
@@ -18,10 +18,10 @@
     initColor();
 
     // Copiar shortcode al portapapeles
-    const copyBtn = qs('#epayco-sc-copy-shortcode');
+    const copyBtn = qs('#davipay-sc-copy-shortcode');
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
-        const code = qs('#epayco-sc-shortcode');
+        const code = qs('#davipay-sc-shortcode');
         if (code) {
           navigator.clipboard.writeText(code.textContent).then(function () {
             const originalText = copyBtn.innerHTML;
@@ -37,7 +37,7 @@
     }
 
     // Actualizar TRM manualmente
-    const refreshBtn = qs('#epayco-sc-refresh-trm');
+    const refreshBtn = qs('#davipay-sc-refresh-trm');
     if (refreshBtn) {
       refreshBtn.addEventListener('click', function () {
         refreshBtn.disabled = true;
@@ -48,7 +48,7 @@
         }
 
         const data = new URLSearchParams();
-        data.append('action', 'epayco_refresh_trm');
+        data.append('action', 'davipay_refresh_trm');
 
         fetch(ajaxurl, {
           method: 'POST',
@@ -105,7 +105,7 @@
       }
     }
 
-    qsa('.epayco-sc-amount-input').forEach(function(inp){
+    qsa('.davipay-sc-amount-input').forEach(function(inp){
       inp.addEventListener('input', function(){
         let cursorPosition = inp.selectionStart;
         let originalLength = inp.value.length;

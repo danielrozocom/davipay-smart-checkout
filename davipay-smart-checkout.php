@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: ePayco Smart Checkout
- * Description: Shortcode + UI + ePayco Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
+ * Plugin Name: DaviPay Smart Checkout
+ * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
  * Version: 1.3.1
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
@@ -10,10 +10,10 @@
 if (!defined('ABSPATH'))
   exit;
 
-define('EPAYCO_SCS_OPT_KEY', 'epayco_scs_settings');
-define('EPAYCO_SCS_TRM_TRANSIENT', 'epayco_scs_trm_today');
-define('EPAYCO_SCS_VERSION', '1.3.1');
-define('EPAYCO_SCS_GITHUB_REPO', 'danielrozocom/epayco-smart-checkout');
+define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
+define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
+define('DAVIPAY_SCS_VERSION', '1.3.1');
+define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 /**
  * GitHub Auto-Updater
@@ -21,14 +21,14 @@ define('EPAYCO_SCS_GITHUB_REPO', 'danielrozocom/epayco-smart-checkout');
  * When a new tag (e.g. v1.2.4) is published in the repo, WordPress will show
  * the "Update available" notice and allow one-click updating from the Plugins page.
  */
-add_filter('pre_set_site_transient_update_plugins', 'epayco_scs_check_github_update');
-function epayco_scs_check_github_update($transient)
+add_filter('pre_set_site_transient_update_plugins', 'davipay_scs_check_github_update');
+function davipay_scs_check_github_update($transient)
 {
   if (empty($transient->checked))
     return $transient;
 
   $plugin_slug = plugin_basename(__FILE__);
-  $api_url     = 'https://api.github.com/repos/' . EPAYCO_SCS_GITHUB_REPO . '/tags';
+  $api_url     = 'https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/tags';
 
   $response = wp_remote_get($api_url, [
     'timeout' => 10,
@@ -56,14 +56,14 @@ function epayco_scs_check_github_update($transient)
     }
   }
 
-  if (!$latest_tag || !version_compare($latest_version, EPAYCO_SCS_VERSION, '>'))
+  if (!$latest_tag || !version_compare($latest_version, DAVIPAY_SCS_VERSION, '>'))
     return $transient;
 
   $transient->response[$plugin_slug] = (object) [
-    'slug'        => 'epayco-smart-checkout',
+    'slug'        => 'davipay-smart-checkout',
     'plugin'      => $plugin_slug,
     'new_version' => $latest_version,
-    'url'         => 'https://github.com/' . EPAYCO_SCS_GITHUB_REPO,
+    'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO,
     'package'     => $latest_tag['zipball_url'],
     'icons'       => [],
     'banners'     => [],
@@ -77,18 +77,18 @@ function epayco_scs_check_github_update($transient)
 
 /**
  * Fix folder name after upgrade.
- * GitHub's zipball extracts to a folder like "danielrozocom-epayco-smart-checkout-abc1234".
- * This filter renames it to the correct "epayco-smart-checkout" so WordPress doesn't lose the plugin path.
+ * GitHub's zipball extracts to a folder like "danielrozocom-davipay-smart-checkout-abc1234".
+ * This filter renames it to the correct "davipay-smart-checkout" so WordPress doesn't lose the plugin path.
  */
-add_filter('upgrader_source_selection', 'epayco_scs_fix_upgrade_folder', 10, 4);
-function epayco_scs_fix_upgrade_folder($source, $remote_source, $upgrader, $hook_extra)
+add_filter('upgrader_source_selection', 'davipay_scs_fix_upgrade_folder', 10, 4);
+function davipay_scs_fix_upgrade_folder($source, $remote_source, $upgrader, $hook_extra)
 {
-  if (!isset($hook_extra['plugin']) || strpos($hook_extra['plugin'], 'epayco-smart-checkout') === false)
+  if (!isset($hook_extra['plugin']) || strpos($hook_extra['plugin'], 'davipay-smart-checkout') === false)
     return $source;
 
-  $correct_folder = trailingslashit(dirname($source)) . 'epayco-smart-checkout/';
+  $correct_folder = trailingslashit(dirname($source)) . 'davipay-smart-checkout/';
 
-  if (basename(untrailingslashit($source)) !== 'epayco-smart-checkout') {
+  if (basename(untrailingslashit($source)) !== 'davipay-smart-checkout') {
     global $wp_filesystem;
     if ($wp_filesystem->move($source, $correct_folder)) {
       return $correct_folder;
@@ -101,13 +101,13 @@ function epayco_scs_fix_upgrade_folder($source, $remote_source, $upgrader, $hook
 /**
  * Show plugin info popup in WordPress (Detalles de la versión link).
  */
-add_filter('plugins_api', 'epayco_scs_plugin_info', 20, 3);
-function epayco_scs_plugin_info($res, $action, $args)
+add_filter('plugins_api', 'davipay_scs_plugin_info', 20, 3);
+function davipay_scs_plugin_info($res, $action, $args)
 {
-  if ($action !== 'plugin_information' || !isset($args->slug) || $args->slug !== 'epayco-smart-checkout')
+  if ($action !== 'plugin_information' || !isset($args->slug) || $args->slug !== 'davipay-smart-checkout')
     return $res;
 
-  $api_url  = 'https://api.github.com/repos/' . EPAYCO_SCS_GITHUB_REPO . '/tags';
+  $api_url  = 'https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/tags';
   $response = wp_remote_get($api_url, [
     'timeout' => 10,
     'headers' => [
@@ -134,21 +134,21 @@ function epayco_scs_plugin_info($res, $action, $args)
     }
   }
 
-  $version = $latest_tag ? $latest_version : EPAYCO_SCS_VERSION;
+  $version = $latest_tag ? $latest_version : DAVIPAY_SCS_VERSION;
   $zip_url = $latest_tag ? $latest_tag['zipball_url'] : '';
 
   return (object) [
-    'name'          => 'ePayco Smart Checkout',
-    'slug'          => 'epayco-smart-checkout',
+    'name'          => 'DaviPay Smart Checkout',
+    'slug'          => 'davipay-smart-checkout',
     'version'       => $version,
     'author'        => '<a href="https://danielrozo.com/">Daniel Rozo</a>',
-    'homepage'      => 'https://github.com/' . EPAYCO_SCS_GITHUB_REPO,
+    'homepage'      => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO,
     'requires'      => '5.8',
     'tested'        => '6.8',
     'requires_php'  => '7.4',
     'sections'      => [
-      'description' => 'Plugin para integrar ePayco Smart Checkout v2 en WordPress.',
-      'changelog'   => 'Ver historial de cambios en GitHub: https://github.com/' . EPAYCO_SCS_GITHUB_REPO . '/blob/main/readme.txt',
+      'description' => 'Plugin para integrar DaviPay Smart Checkout v2 en WordPress.',
+      'changelog'   => 'Ver historial de cambios en GitHub: https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/blob/main/readme.txt',
     ],
     'download_link' => $zip_url,
   ];
@@ -156,7 +156,7 @@ function epayco_scs_plugin_info($res, $action, $args)
 
 /** Add "Ajustes" link in Plugins list */
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links) {
-  $url = admin_url('options-general.php?page=epayco-smart-checkout');
+  $url = admin_url('options-general.php?page=davipay-smart-checkout');
   array_unshift($links, '<a href="' . esc_url($url) . '">Ajustes</a>');
   return $links;
 });
@@ -168,7 +168,7 @@ add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links)
  * Adds attributes to prevent delaying/deferring critical scripts.
  */
 add_filter('script_loader_tag', function ($tag, $handle, $src) {
-  if (in_array($handle, ['epayco-checkout-v2', 'epayco-sc'], true)) {
+  if (in_array($handle, ['davipay-checkout-v2', 'davipay-sc'], true)) {
     // Cloudflare Rocket Loader
     if (strpos($tag, 'data-cfasync') === false) {
       $tag = str_replace('<script ', '<script data-cfasync="false" ', $tag);
@@ -199,7 +199,7 @@ add_filter('script_loader_tag', function ($tag, $handle, $src) {
  * Dev docs (Socrata): https://dev.socrata.com/
  * Dataset TRM: https://www.datos.gov.co/Econom-a-y-Finanzas/TRM/ceyp-9c7c
  */
-function epayco_scs_fetch_trm()
+function davipay_scs_fetch_trm()
 {
   $trm_value = 0;
   $vig = '';
@@ -252,7 +252,7 @@ function epayco_scs_fetch_trm()
   }
 
   if ($trm_value <= 0) {
-    return new WP_Error('epayco_trm_failed', 'No se pudo obtener la TRM de ninguna fuente.');
+    return new WP_Error('davipay_trm_failed', 'No se pudo obtener la TRM de ninguna fuente.');
   }
 
   return [
@@ -262,35 +262,35 @@ function epayco_scs_fetch_trm()
   ];
 }
 
-function epayco_scs_get_trm_today()
+function davipay_scs_get_trm_today()
 {
-  $cached = get_transient(EPAYCO_SCS_TRM_TRANSIENT);
+  $cached = get_transient(DAVIPAY_SCS_TRM_TRANSIENT);
   if (is_array($cached) && !empty($cached['trm']) && floatval($cached['trm']) > 0)
     return $cached;
 
-  $data = epayco_scs_fetch_trm();
+  $data = davipay_scs_fetch_trm();
   if (is_wp_error($data)) {
     // Fallback: usar el último valor guardado en base de datos
-    $last = get_option('epayco_scs_trm_last', null);
+    $last = get_option('davipay_scs_trm_last', null);
     if (is_array($last) && !empty($last['trm']) && floatval($last['trm']) > 0) {
       // Guardar el fallback temporalmente por 1 hora para evitar reintentos lentos en cada recarga
-      set_transient(EPAYCO_SCS_TRM_TRANSIENT, $last, HOUR_IN_SECONDS);
+      set_transient(DAVIPAY_SCS_TRM_TRANSIENT, $last, HOUR_IN_SECONDS);
       return $last;
     }
     // Último recurso (quemado)
     $resort = ['trm' => 4000, 'vigenciadesde' => '', 'fetched_at' => time()];
-    set_transient(EPAYCO_SCS_TRM_TRANSIENT, $resort, HOUR_IN_SECONDS);
+    set_transient(DAVIPAY_SCS_TRM_TRANSIENT, $resort, HOUR_IN_SECONDS);
     return $resort;
   }
 
-  set_transient(EPAYCO_SCS_TRM_TRANSIENT, $data, DAY_IN_SECONDS);
-  update_option('epayco_scs_trm_last', $data, false);
+  set_transient(DAVIPAY_SCS_TRM_TRANSIENT, $data, DAY_IN_SECONDS);
+  update_option('davipay_scs_trm_last', $data, false);
   return $data;
 }
 
-function epayco_scs_defaults()
+function davipay_scs_defaults()
 {
-  $trm = epayco_scs_get_trm_today();
+  $trm = davipay_scs_get_trm_today();
   $trm_value = floatval($trm['trm'] ?? 4000);
   if ($trm_value <= 0) {
     $trm_value = 4000;
@@ -306,9 +306,9 @@ function epayco_scs_defaults()
   return [
     'mode' => 'onpage',          // desktop: onpage | standard
     'test' => 1,                 // 1 | 0
-    'button_text' => 'Pagar con ePayco',
+    'button_text' => 'Pagar con DaviPay',
 
-    // Pago (payload a ePayco)
+    // Pago (payload a DaviPay)
     'payment_name' => 'Pago en WordPress',
     'payment_description' => 'Pago en {site_name}',
     'url_response' => '', // Nuevo campo para URL de respuesta
@@ -318,9 +318,9 @@ function epayco_scs_defaults()
 
     'primary_color' => '#0d6efd',
 
-    // ePayco keys (configured in admin)
-    'epayco_public_key' => '',
-    'epayco_private_key' => '',
+    // DaviPay keys (configured in admin)
+    'davipay_public_key' => '',
+    'davipay_private_key' => '',
 
     // Fonts: google preset or custom link
     'font_mode' => 'google',     // google | custom
@@ -337,16 +337,16 @@ function epayco_scs_defaults()
   ];
 }
 
-function epayco_scs_get_settings()
+function davipay_scs_get_settings()
 {
-  $saved = get_option(EPAYCO_SCS_OPT_KEY, []);
+  $saved = get_option(DAVIPAY_SCS_OPT_KEY, []);
   if (!is_array($saved))
     $saved = [];
-  $settings = array_merge(epayco_scs_defaults(), $saved);
+  $settings = array_merge(davipay_scs_defaults(), $saved);
 
   // USD automático siempre activo: recalcular dinámicamente según la TRM actual
   $settings['auto_usd_limits'] = 1;
-  $trm = epayco_scs_get_trm_today();
+  $trm = davipay_scs_get_trm_today();
   $trm_value = floatval($trm['trm'] ?? 4000);
   if ($trm_value <= 0) {
     $trm_value = 4000;
@@ -364,34 +364,34 @@ function epayco_scs_get_settings()
 
 /** Admin settings page */
 add_action('admin_enqueue_scripts', function ($hook) {
-  // Only on Settings -> ePayco Smart Checkout
-  if ($hook !== 'settings_page_epayco-smart-checkout')
+  // Only on Settings -> DaviPay Smart Checkout
+  if ($hook !== 'settings_page_davipay-smart-checkout')
     return;
   wp_enqueue_style('wp-color-picker');
-  wp_enqueue_style('epayco-sc-admin', plugins_url('admin/admin.css', __FILE__), [], EPAYCO_SCS_VERSION);
+  wp_enqueue_style('davipay-sc-admin', plugins_url('admin/admin.css', __FILE__), [], DAVIPAY_SCS_VERSION);
   wp_enqueue_script('wp-color-picker');
-  wp_enqueue_script('epayco-sc-admin', plugins_url('admin/admin.js', __FILE__), ['wp-color-picker'], EPAYCO_SCS_VERSION, true);
+  wp_enqueue_script('davipay-sc-admin', plugins_url('admin/admin.js', __FILE__), ['wp-color-picker'], DAVIPAY_SCS_VERSION, true);
 });
 
 add_action('admin_menu', function () {
   add_options_page(
-    'ePayco Smart Checkout',
-    'ePayco Smart Checkout',
+    'DaviPay Smart Checkout',
+    'DaviPay Smart Checkout',
     'manage_options',
-    'epayco-smart-checkout',
-    'epayco_scs_render_settings_page'
+    'davipay-smart-checkout',
+    'davipay_scs_render_settings_page'
   );
 });
 
 add_action('admin_init', function () {
-  register_setting('epayco_scs_group', EPAYCO_SCS_OPT_KEY, 'epayco_scs_sanitize_settings');
+  register_setting('davipay_scs_group', DAVIPAY_SCS_OPT_KEY, 'davipay_scs_sanitize_settings');
 
   add_settings_section(
-    'epayco_scs_main',
+    'davipay_scs_main',
     'Ajustes Generales',
     function () {
 
-      $trm = epayco_scs_get_trm_today();
+      $trm = davipay_scs_get_trm_today();
       $trmValue = floatval($trm['trm'] ?? 0);
       $trmText = $trmValue ? number_format($trmValue, 2, ',', '.') : '—';
       $vig = !empty($trm['vigenciadesde']) ? $trm['vigenciadesde'] : '—';
@@ -404,28 +404,28 @@ add_action('admin_init', function () {
       $dateStr = $fetchedTs ? (function_exists('wp_date') ? wp_date('d M Y, h:i A', $fetchedTs) : date_i18n('d M Y, h:i A', $fetchedTs)) : '—';
 
       // Current mode detection for display
-      $s = epayco_scs_get_settings();
+      $s = davipay_scs_get_settings();
       $isTest = (int) $s['test'] === 1;
 
       ?>
-    <div class="epayco-sc-admin-grid">
+    <div class="davipay-sc-admin-grid">
       <!-- Status Card -->
-      <div class="epayco-sc-card">
+      <div class="davipay-sc-card">
         <h2>
           <span class="dashicons dashicons-chart-line"></span> Estado del Sistema
         </h2>
         <div style="margin: 20px 0;">
           <div style="display:flex; justify-content:space-between; margin-bottom:12px; align-items:center;">
             <strong>TRM Actual (COP/USD):</strong>
-            <span class="epayco-sc-pill epayco-sc-badge-ok">$<?php echo esc_html($trmText); ?></span>
+            <span class="davipay-sc-pill davipay-sc-badge-ok">$<?php echo esc_html($trmText); ?></span>
           </div>
           <div style="display:flex; justify-content:space-between; margin-bottom:12px; align-items:center;">
             <strong>Última Actualización:</strong>
-            <span class="epayco-sc-admin-small"><?php echo esc_html($dateStr); ?></span>
+            <span class="davipay-sc-admin-small"><?php echo esc_html($dateStr); ?></span>
           </div>
           <div style="display:flex; justify-content:space-between; margin-bottom:12px; align-items:center;">
             <strong>Acciones:</strong>
-            <button type="button" class="button button-secondary button-small" id="epayco-sc-refresh-trm" style="margin: 0; line-height: 1.5; height: 26px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;">
+            <button type="button" class="button button-secondary button-small" id="davipay-sc-refresh-trm" style="margin: 0; line-height: 1.5; height: 26px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;">
               <span class="dashicons dashicons-update" style="font-size:14px; width:14px; height:14px;"></span> Actualizar ahora
             </button>
           </div>
@@ -435,20 +435,20 @@ add_action('admin_init', function () {
               style="text-decoration:none;font-size:13px;">datos.gov.co ↗</a>
           </div>
         </div>
-        <p class="epayco-sc-muted">Los límites en USD se calculan automáticamente con esta tasa.</p>
+        <p class="davipay-sc-muted">Los límites en USD se calculan automáticamente con esta tasa.</p>
       </div>
 
       <!-- Usage Card -->
-      <div class="epayco-sc-card">
+      <div class="davipay-sc-card">
         <h2>
           <span class="dashicons dashicons-shortcode"></span> Integración Rápida
         </h2>
         <p>Copia y pega este shortcode en cualquier página o widget de Elementor:</p>
 
-        <code id="epayco-sc-shortcode">[epayco_smart_checkout]</code>
+        <code id="davipay-sc-shortcode">[davipay_smart_checkout]</code>
 
         <div style="text-align:center; margin-top:15px;">
-          <button type="button" class="button button-secondary" id="epayco-sc-copy-shortcode">
+          <button type="button" class="button button-secondary" id="davipay-sc-copy-shortcode">
             <span class="dashicons dashicons-admin-page" style="line-height:1.3;"></span> Copiar al portapapeles
           </button>
         </div>
@@ -456,7 +456,7 @@ add_action('admin_init', function () {
     </div>
 
     <div
-      style="background:#fff; padding:20px; border-radius:8px; border-left:4px solid var(--epayco-secondary); box-shadow:0 1px 3px rgba(0,0,0,0.05); margin-bottom:30px;">
+      style="background:#fff; padding:20px; border-radius:8px; border-left:4px solid var(--davipay-secondary); box-shadow:0 1px 3px rgba(0,0,0,0.05); margin-bottom:30px;">
       <h3 style="margin:0 0 10px; font-size:16px;">🚀 Primeros pasos</h3>
       <ol style="margin:0 0 0 20px; color:#475569;">
         <li>Configura tus <strong>Credenciales</strong> (Public & Private Key) abajo.</li>
@@ -466,39 +466,39 @@ add_action('admin_init', function () {
     </div>
     <?php
     },
-    'epayco-smart-checkout'
+    'davipay-smart-checkout'
   );
 
-  add_settings_field('mode', 'Modo (desktop)', 'epayco_scs_field_mode', 'epayco-smart-checkout', 'epayco_scs_main');
-  add_settings_field('test', 'Entorno', 'epayco_scs_field_test', 'epayco-smart-checkout', 'epayco_scs_main');
-  add_settings_field('button_text', 'Texto del botón', 'epayco_scs_field_button', 'epayco-smart-checkout', 'epayco_scs_main');
-  add_settings_field('payment_name', 'Nombre del pago', 'epayco_scs_field_payment_name', 'epayco-smart-checkout', 'epayco_scs_main');
-  add_settings_field('payment_description', 'Descripción del pago', 'epayco_scs_field_payment_description', 'epayco-smart-checkout', 'epayco_scs_main');
-  add_settings_field('url_response', 'URL de Respuesta', 'epayco_scs_field_url_response', 'epayco-smart-checkout', 'epayco_scs_main');
-  add_settings_field('primary_color', 'Color del botón', 'epayco_scs_field_primary', 'epayco-smart-checkout', 'epayco_scs_main');
+  add_settings_field('mode', 'Modo (desktop)', 'davipay_scs_field_mode', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('test', 'Entorno', 'davipay_scs_field_test', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('button_text', 'Texto del botón', 'davipay_scs_field_button', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('payment_name', 'Nombre del pago', 'davipay_scs_field_payment_name', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('payment_description', 'Descripción del pago', 'davipay_scs_field_payment_description', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('url_response', 'URL de Respuesta', 'davipay_scs_field_url_response', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('primary_color', 'Color del botón', 'davipay_scs_field_primary', 'davipay-smart-checkout', 'davipay_scs_main');
 
-  add_settings_field('epayco_keys', 'Credenciales ePayco', 'epayco_scs_field_epayco_keys', 'epayco-smart-checkout', 'epayco_scs_main');
+  add_settings_field('davipay_keys', 'Credenciales DaviPay', 'davipay_scs_field_davipay_keys', 'davipay-smart-checkout', 'davipay_scs_main');
 
-  add_settings_field('font_mode', 'Fuente', 'epayco_scs_field_font_mode', 'epayco-smart-checkout', 'epayco_scs_main');
+  add_settings_field('font_mode', 'Fuente', 'davipay_scs_field_font_mode', 'davipay-smart-checkout', 'davipay_scs_main');
 
-  add_settings_field('default_currency', 'Divisa por defecto', 'epayco_scs_field_currency', 'epayco-smart-checkout', 'epayco_scs_main');
-  add_settings_field('show_currency', 'Mostrar selector de divisa', 'epayco_scs_field_show_currency', 'epayco-smart-checkout', 'epayco_scs_main');
+  add_settings_field('default_currency', 'Divisa por defecto', 'davipay_scs_field_currency', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('show_currency', 'Mostrar selector de divisa', 'davipay_scs_field_show_currency', 'davipay-smart-checkout', 'davipay_scs_main');
 
-  add_settings_field('limits', 'Límites de Pago (Mínimo y Máximo)', 'epayco_scs_field_limits', 'epayco-smart-checkout', 'epayco_scs_main');
-  add_settings_field('auto_usd_limits', 'USD (automático)', 'epayco_scs_field_auto_usd_limits_forced', 'epayco-smart-checkout', 'epayco_scs_main');
+  add_settings_field('limits', 'Límites de Pago (Mínimo y Máximo)', 'davipay_scs_field_limits', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('auto_usd_limits', 'USD (automático)', 'davipay_scs_field_auto_usd_limits_forced', 'davipay-smart-checkout', 'davipay_scs_main');
 });
 
-function epayco_scs_is_hex_color($c)
+function davipay_scs_is_hex_color($c)
 {
   return is_string($c) && preg_match('/^#[0-9A-Fa-f]{6}$/', $c);
 }
 
-function epayco_scs_sanitize_settings($input)
+function davipay_scs_sanitize_settings($input)
 {
   // Force TRM refresh when saving settings so calculations use latest data
-  delete_transient(EPAYCO_SCS_TRM_TRANSIENT);
+  delete_transient(DAVIPAY_SCS_TRM_TRANSIENT);
 
-  $d = epayco_scs_defaults();
+  $d = davipay_scs_defaults();
   $out = [];
 
   $mode = isset($input['mode']) ? sanitize_text_field($input['mode']) : $d['mode'];
@@ -517,10 +517,10 @@ function epayco_scs_sanitize_settings($input)
   $out['url_response'] = isset($input['url_response']) ? esc_url_raw($input['url_response']) : $d['url_response'];
 
   $primary = isset($input['primary_color']) ? trim(sanitize_text_field($input['primary_color'])) : $d['primary_color'];
-  $out['primary_color'] = epayco_scs_is_hex_color($primary) ? $primary : $d['primary_color'];
+  $out['primary_color'] = davipay_scs_is_hex_color($primary) ? $primary : $d['primary_color'];
 
-  $out['epayco_public_key'] = isset($input['epayco_public_key']) ? trim(sanitize_text_field($input['epayco_public_key'])) : $d['epayco_public_key'];
-  $out['epayco_private_key'] = isset($input['epayco_private_key']) ? trim(sanitize_text_field($input['epayco_private_key'])) : $d['epayco_private_key'];
+  $out['davipay_public_key'] = isset($input['davipay_public_key']) ? trim(sanitize_text_field($input['davipay_public_key'])) : $d['davipay_public_key'];
+  $out['davipay_private_key'] = isset($input['davipay_private_key']) ? trim(sanitize_text_field($input['davipay_private_key'])) : $d['davipay_private_key'];
 
   // Font handling
   $fontMode = isset($input['font_mode']) ? sanitize_text_field($input['font_mode']) : $d['font_mode'];
@@ -553,7 +553,7 @@ function epayco_scs_sanitize_settings($input)
   // USD automático siempre activo: se calcula desde COP usando la TRM del día
   $out['auto_usd_limits'] = 1;
 
-  $trm = epayco_scs_get_trm_today();
+  $trm = davipay_scs_get_trm_today();
   $trm_value = floatval($trm['trm'] ?? 4000);
   if ($trm_value <= 0)
     $trm_value = 4000;
@@ -571,16 +571,16 @@ function epayco_scs_sanitize_settings($input)
   return $out;
 }
 
-function epayco_scs_render_settings_page()
+function davipay_scs_render_settings_page()
 {
   if (!current_user_can('manage_options'))
     return; ?>
-  <div class="wrap epayco-sc-admin-wrap">
-    <h1>ePayco Smart Checkout</h1>
+  <div class="wrap davipay-sc-admin-wrap">
+    <h1>DaviPay Smart Checkout</h1>
     <form method="post" action="options.php" style="margin-top:16px;">
       <?php
-      settings_fields('epayco_scs_group');
-      do_settings_sections('epayco-smart-checkout');
+      settings_fields('davipay_scs_group');
+      do_settings_sections('davipay-smart-checkout');
       submit_button('Guardar cambios');
       ?>
     </form>
@@ -589,13 +589,13 @@ function epayco_scs_render_settings_page()
 
 /** Field renderers */
 
-function epayco_scs_field_epayco_keys()
+function davipay_scs_field_davipay_keys()
 {
-  $s = epayco_scs_get_settings();
-  $key = esc_attr(EPAYCO_SCS_OPT_KEY);
+  $s = davipay_scs_get_settings();
+  $key = esc_attr(DAVIPAY_SCS_OPT_KEY);
 
-  $hasPub = !empty($s['epayco_public_key']);
-  $hasPriv = !empty($s['epayco_private_key']);
+  $hasPub = !empty($s['davipay_public_key']);
+  $hasPriv = !empty($s['davipay_private_key']);
   $status = ($hasPub && $hasPriv) ? '✅ Configuradas' : '⚠️ Faltan credenciales';
 
   ?>
@@ -603,16 +603,16 @@ function epayco_scs_field_epayco_keys()
     <div style="margin-bottom:10px;"><strong><?php echo esc_html($status); ?></strong></div>
 
     <label style="display:block; margin:8px 0 6px;"><strong>Public Key</strong></label>
-    <input type="text" class="regular-text" name="<?php echo $key; ?>[epayco_public_key]"
-      value="<?php echo esc_attr($s['epayco_public_key']); ?>" placeholder="pk_test_..." autocomplete="off" />
+    <input type="text" class="regular-text" name="<?php echo $key; ?>[davipay_public_key]"
+      value="<?php echo esc_attr($s['davipay_public_key']); ?>" placeholder="pk_test_..." autocomplete="off" />
 
     <label style="display:block; margin:10px 0 6px;"><strong>Private Key</strong></label>
-    <input id="epayco_private_key" type="password" class="regular-text" name="<?php echo $key; ?>[epayco_private_key]"
-      value="<?php echo esc_attr($s['epayco_private_key']); ?>" placeholder="sk_test_..." autocomplete="new-password" />
+    <input id="davipay_private_key" type="password" class="regular-text" name="<?php echo $key; ?>[davipay_private_key]"
+      value="<?php echo esc_attr($s['davipay_private_key']); ?>" placeholder="sk_test_..." autocomplete="new-password" />
 
     <div style="margin-top:8px;">
       <button type="button" class="button"
-        onclick="(function(){var i=document.getElementById('epayco_private_key'); if(!i) return; i.type = (i.type==='password'?'text':'password');})();">
+        onclick="(function(){var i=document.getElementById('davipay_private_key'); if(!i) return; i.type = (i.type==='password'?'text':'password');})();">
         Mostrar / ocultar
       </button>
     </div>
@@ -623,10 +623,10 @@ function epayco_scs_field_epayco_keys()
   </div>
 <?php }
 
-function epayco_scs_field_mode()
+function davipay_scs_field_mode()
 {
-  $s = epayco_scs_get_settings(); ?>
-  <select name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[mode]">
+  $s = davipay_scs_get_settings(); ?>
+  <select name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[mode]">
     <option value="onpage" <?php selected($s['mode'], 'onpage'); ?>>In-site (onpage)</option>
     <option value="standard" <?php selected($s['mode'], 'standard'); ?>>Externo (standard)</option>
   </select>
@@ -634,23 +634,23 @@ function epayco_scs_field_mode()
 <?php }
 
 
-function epayco_scs_field_test()
+function davipay_scs_field_test()
 {
-  $s = epayco_scs_get_settings();
+  $s = davipay_scs_get_settings();
   $isTestMode = (int) $s['test'] === 1;
-  $pub = $s['epayco_public_key'];
-  $priv = $s['epayco_private_key'];
+  $pub = $s['davipay_public_key'];
+  $priv = $s['davipay_private_key'];
 
   // Detect mismatch: Production mode BUT using Test keys
   $isTestKey = (strpos($pub, 'pk_test_') === 0) || (strpos($priv, 'sk_test_') === 0);
   $showWarning = !$isTestMode && $isTestKey;
   ?>
   <label style="display:block;margin:4px 0;">
-    <input type="radio" name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[test]" value="1" <?php checked($isTestMode, true); ?> />
+    <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[test]" value="1" <?php checked($isTestMode, true); ?> />
     Pruebas (test)
   </label>
   <label style="display:block;margin:4px 0;">
-    <input type="radio" name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[test]" value="0" <?php checked($isTestMode, false); ?> />
+    <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[test]" value="0" <?php checked($isTestMode, false); ?> />
     Producción
   </label>
 
@@ -671,37 +671,37 @@ function epayco_scs_field_test()
 
 
 
-function epayco_scs_field_button()
+function davipay_scs_field_button()
 {
-  $s = epayco_scs_get_settings(); ?>
-  <input type="text" class="regular-text" name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[button_text]"
+  $s = davipay_scs_get_settings(); ?>
+  <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_text]"
     value="<?php echo esc_attr($s['button_text']); ?>" />
 <?php }
 
 
-function epayco_scs_field_show_currency_selector()
+function davipay_scs_field_show_currency_selector()
 {
-  $s = epayco_scs_get_settings(); ?>
+  $s = davipay_scs_get_settings(); ?>
   <label>
-    <input type="checkbox" name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[show_currency_selector]" value="1" <?php checked((int) $s['show_currency_selector'], 1); ?> />
+    <input type="checkbox" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[show_currency_selector]" value="1" <?php checked((int) $s['show_currency_selector'], 1); ?> />
     Mostrar selector de divisa en el formulario
   </label>
   <p class="description">Si lo desactivas, el formulario usará la <strong>Divisa por defecto</strong> y ocultará el
     selector.</p>
 <?php }
 
-function epayco_scs_field_primary()
+function davipay_scs_field_primary()
 {
-  $s = epayco_scs_get_settings(); ?>
-  <input type="text" class="regular-text" name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[primary_color]"
+  $s = davipay_scs_get_settings(); ?>
+  <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[primary_color]"
     value="<?php echo esc_attr($s['primary_color']); ?>" placeholder="#0d6efd" />
   <p class="description">Formato: #RRGGBB (ej: #35528C)</p>
 <?php }
 
-function epayco_scs_field_font_mode()
+function davipay_scs_field_font_mode()
 {
-  $s = epayco_scs_get_settings();
-  $key = esc_attr(EPAYCO_SCS_OPT_KEY);
+  $s = davipay_scs_get_settings();
+  $key = esc_attr(DAVIPAY_SCS_OPT_KEY);
   ?>
   <fieldset>
     <label style="display:block;margin:4px 0;">
@@ -738,41 +738,41 @@ function epayco_scs_field_font_mode()
 <?php }
 
 
-function epayco_scs_field_currency()
+function davipay_scs_field_currency()
 {
-  $s = epayco_scs_get_settings(); ?>
-  <select name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[default_currency]">
+  $s = davipay_scs_get_settings(); ?>
+  <select name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[default_currency]">
     <option value="COP" <?php selected($s['default_currency'], 'COP'); ?>>COP</option>
     <option value="USD" <?php selected($s['default_currency'], 'USD'); ?>>USD</option>
   </select>
 <?php }
 
-function epayco_scs_field_show_currency()
+function davipay_scs_field_show_currency()
 {
-  $s = epayco_scs_get_settings(); ?>
+  $s = davipay_scs_get_settings(); ?>
   <label>
-    <input type="checkbox" name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[show_currency]" value="1" <?php checked((int) $s['show_currency'], 1); ?> />
+    <input type="checkbox" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[show_currency]" value="1" <?php checked((int) $s['show_currency'], 1); ?> />
     Mostrar selector en el formulario
   </label>
 <?php }
 
-function epayco_scs_field_limits()
+function davipay_scs_field_limits()
 {
-  $s = epayco_scs_get_settings();
-  $key = esc_attr(EPAYCO_SCS_OPT_KEY);
+  $s = davipay_scs_get_settings();
+  $key = esc_attr(DAVIPAY_SCS_OPT_KEY);
   ?>
-  <div class="epayco-sc-limits-container" style="max-width: 560px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px;">
+  <div class="davipay-sc-limits-container" style="max-width: 560px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px;">
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 12px;">
       <div>
         <span style="font-weight: 600; color: #2b3990; display: block; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Pesos Colombianos (COP)</span>
         <div style="margin-bottom: 8px;">
           <label style="font-size: 12px; font-weight: 500; color: #64748b;">Monto Mínimo</label>
-          <input type="text" class="regular-text epayco-sc-amount-input" data-currency="COP" name="<?php echo $key; ?>[cop_min]"
+          <input type="text" class="regular-text davipay-sc-amount-input" data-currency="COP" name="<?php echo $key; ?>[cop_min]"
             value="<?php echo number_format((float)$s['cop_min'], 0, '', '.'); ?>" style="margin-top: 4px;" />
         </div>
         <div>
           <label style="font-size: 12px; font-weight: 500; color: #64748b;">Monto Máximo</label>
-          <input type="text" class="regular-text epayco-sc-amount-input" data-currency="COP" name="<?php echo $key; ?>[cop_max]"
+          <input type="text" class="regular-text davipay-sc-amount-input" data-currency="COP" name="<?php echo $key; ?>[cop_max]"
             value="<?php echo number_format((float)$s['cop_max'], 0, '', '.'); ?>" style="margin-top: 4px;" />
         </div>
       </div>
@@ -780,12 +780,12 @@ function epayco_scs_field_limits()
         <span style="font-weight: 600; color: #2b3990; display: block; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Dólares Americanos (USD)</span>
         <div style="margin-bottom: 8px;">
           <label style="font-size: 12px; font-weight: 500; color: #64748b;">Monto Mínimo</label>
-          <input type="text" class="regular-text epayco-sc-amount-input" data-currency="USD" name="<?php echo $key; ?>[usd_min]"
+          <input type="text" class="regular-text davipay-sc-amount-input" data-currency="USD" name="<?php echo $key; ?>[usd_min]"
             value="<?php echo number_format((float)$s['usd_min'], 2, '.', ','); ?>" disabled style="margin-top: 4px;" />
         </div>
         <div>
           <label style="font-size: 12px; font-weight: 500; color: #64748b;">Monto Máximo</label>
-          <input type="text" class="regular-text epayco-sc-amount-input" data-currency="USD" name="<?php echo $key; ?>[usd_max]"
+          <input type="text" class="regular-text davipay-sc-amount-input" data-currency="USD" name="<?php echo $key; ?>[usd_max]"
             value="<?php echo number_format((float)$s['usd_max'], 2, '.', ','); ?>" disabled style="margin-top: 4px;" />
         </div>
       </div>
@@ -797,14 +797,14 @@ function epayco_scs_field_limits()
 <?php }
 
 /** Front assets (enqueue from shortcode to work with Elementor/caches) */
-function epayco_scs_enqueue_front_assets()
+function davipay_scs_enqueue_front_assets()
 {
   static $done = false;
   if ($done)
     return;
   $done = true;
 
-  $s = epayco_scs_get_settings();
+  $s = davipay_scs_get_settings();
 
   // Fonts
   if ($s['font_mode'] === 'google') {
@@ -818,28 +818,28 @@ function epayco_scs_enqueue_front_assets()
     ];
     $gf = $s['google_font'];
     $q = $map[$gf] ?? $map['Poppins'];
-    wp_enqueue_style('epayco-sc-font', 'https://fonts.googleapis.com/css2?family=' . $q . '&display=swap', [], null);
+    wp_enqueue_style('davipay-sc-font', 'https://fonts.googleapis.com/css2?family=' . $q . '&display=swap', [], null);
   } else {
     if (!empty($s['custom_font_css_url'])) {
-      wp_enqueue_style('epayco-sc-font-custom', $s['custom_font_css_url'], [], null);
+      wp_enqueue_style('davipay-sc-font-custom', $s['custom_font_css_url'], [], null);
     }
   }
 
-  wp_enqueue_style('epayco-sc', plugins_url('assets/epayco-sc.css', __FILE__), [], EPAYCO_SCS_VERSION);
+  wp_enqueue_style('davipay-sc', plugins_url('assets/davipay-sc.css', __FILE__), [], DAVIPAY_SCS_VERSION);
 
-  // ePayco checkout library (load early for guest caches/optimizers)
-  wp_enqueue_script('epayco-checkout-v2', 'https://checkout.epayco.co/checkout-v2.js', [], null, false);
+  // DaviPay checkout library (load early for guest caches/optimizers)
+  wp_enqueue_script('davipay-checkout-v2', '__CHECKOUT_DAVIPAY__/checkout-v2.js', [], null, false);
 
   // Our script (keeps a fallback loader, but prefers the enqueued library)
-  wp_enqueue_script('epayco-sc', plugins_url('assets/epayco-sc.js', __FILE__), ['epayco-checkout-v2'], EPAYCO_SCS_VERSION, true);
+  wp_enqueue_script('davipay-sc', plugins_url('assets/davipay-sc.js', __FILE__), ['davipay-checkout-v2'], DAVIPAY_SCS_VERSION, true);
 
-  $trm = epayco_scs_get_trm_today();
-  wp_localize_script('epayco-sc', 'EPAYCO_SC', [
+  $trm = davipay_scs_get_trm_today();
+  wp_localize_script('davipay-sc', 'DAVIPAY_SC', [
     'ajaxUrl' => admin_url('admin-ajax.php'),
-    'nonce' => wp_create_nonce('epayco_scs_nonce'),
+    'nonce' => wp_create_nonce('davipay_scs_nonce'),
     'mode' => $s['mode'],
     'test' => ((int) $s['test'] === 1) ? '1' : '0',
-    'publicKey' => $s['epayco_public_key'],
+    'publicKey' => $s['davipay_public_key'],
     'defaultCurrency' => $s['default_currency'],
     'showCurrencySelector' => (int) $s['show_currency'] === 1,
 
@@ -855,29 +855,29 @@ function epayco_scs_enqueue_front_assets()
   ]);
 }
 
-function epayco_scs_field_payment_name()
+function davipay_scs_field_payment_name()
 {
-  $s = epayco_scs_get_settings(); ?>
-  <input type="text" class="regular-text" name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[payment_name]"
+  $s = davipay_scs_get_settings(); ?>
+  <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[payment_name]"
     value="<?php echo esc_attr($s['payment_name'] ?? 'Pago en WordPress'); ?>" />
-  <p class="description">Se envía a ePayco como <code>name</code>.</p>
+  <p class="description">Se envía a DaviPay como <code>name</code>.</p>
 <?php }
 
-function epayco_scs_field_payment_description()
+function davipay_scs_field_payment_description()
 {
-  $s = epayco_scs_get_settings(); ?>
-  <input type="text" class="regular-text" name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[payment_description]"
+  $s = davipay_scs_get_settings(); ?>
+  <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[payment_description]"
     value="<?php echo esc_attr($s['payment_description'] ?? 'Pago en {site_name}'); ?>" />
   <p class="description">
-    Se envía a ePayco como <code>description</code>. Variables: <code>{site_name}</code>, <code>{amount}</code>,
+    Se envía a DaviPay como <code>description</code>. Variables: <code>{site_name}</code>, <code>{amount}</code>,
     <code>{currency}</code>, <code>{date}</code>, <code>{page_title}</code>.
   </p>
 <?php }
 
-function epayco_scs_field_url_response()
+function davipay_scs_field_url_response()
 {
-  $s = epayco_scs_get_settings(); ?>
-  <input type="url" class="regular-text" name="<?php echo esc_attr(EPAYCO_SCS_OPT_KEY); ?>[url_response]"
+  $s = davipay_scs_get_settings(); ?>
+  <input type="url" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[url_response]"
     value="<?php echo esc_attr($s['url_response'] ?? ''); ?>" placeholder="https://..." />
   <p class="description">
     Opcional. URL a la que se redirige al usuario después del pago. <br>
@@ -885,14 +885,14 @@ function epayco_scs_field_url_response()
   </p>
 <?php }
 
-function epayco_scs_field_auto_usd_limits_forced()
+function davipay_scs_field_auto_usd_limits_forced()
 {
-  $trm = epayco_scs_get_trm_today();
+  $trm = davipay_scs_get_trm_today();
   $trmText = number_format(floatval(($trm['trm'] ?? 0) > 0 ? $trm['trm'] : 4000), 2, ',', '.');
   ?>
-  <div class="epayco-sc-inline" style="margin-top:4px;">
-    <span class="epayco-sc-pill epayco-sc-badge-ok">Siempre automático</span>
-    <span class="epayco-sc-admin-small">USD se calcula desde COP usando la TRM del día
+  <div class="davipay-sc-inline" style="margin-top:4px;">
+    <span class="davipay-sc-pill davipay-sc-badge-ok">Siempre automático</span>
+    <span class="davipay-sc-admin-small">USD se calcula desde COP usando la TRM del día
       (<?php echo esc_html($trmText); ?>).</span>
   </div>
   <p class="description" style="margin-top:8px;">COP siempre editable. USD queda bloqueado y solo se muestra como
@@ -902,33 +902,33 @@ function epayco_scs_field_auto_usd_limits_forced()
 
 
 /** Shortcode markup */
-add_shortcode('epayco_smart_checkout', function () {
-  epayco_scs_enqueue_front_assets();
-  $s = epayco_scs_get_settings();
+add_shortcode('davipay_smart_checkout', function () {
+  davipay_scs_enqueue_front_assets();
+  $s = davipay_scs_get_settings();
 
   $fontName = ($s['font_mode'] === 'google') ? $s['google_font'] : ($s['custom_font_name'] ?: 'Poppins');
   $vars = sprintf(
-    '--epayco-sc-primary:%s;--epayco-sc-font:%s;',
+    '--davipay-sc-primary:%s;--davipay-sc-font:%s;',
     esc_attr($s['primary_color']),
     esc_attr("'" . $fontName . "', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif")
   );
 
   ob_start(); ?>
-  <div class="epayco-sc-wrap" style="<?php echo $vars; ?>">
-    <form class="epayco-sc-form" data-epayco-sc="1" method="post" action="" novalidate>
-      <div class="epayco-sc-center">
+  <div class="davipay-sc-wrap" style="<?php echo $vars; ?>">
+    <form class="davipay-sc-form" data-davipay-sc="1" method="post" action="" novalidate>
+      <div class="davipay-sc-center">
 
-        <div class="epayco-sc-row">
-          <label class="epayco-sc-label">Monto</label>
-          <input type="text" class="epayco-sc-control" name="amount" placeholder="Monto" inputmode="decimal"
+        <div class="davipay-sc-row">
+          <label class="davipay-sc-label">Monto</label>
+          <input type="text" class="davipay-sc-control" name="amount" placeholder="Monto" inputmode="decimal"
             autocomplete="off" pattern="^[0-9.,]+$" required>
-          <div class="epayco-sc-range-hint"></div>
+          <div class="davipay-sc-range-hint"></div>
         </div>
 
         <?php if ((int) $s['show_currency'] === 1): ?>
-          <div class="epayco-sc-row">
-            <label class="epayco-sc-label">Divisa</label>
-            <select class="epayco-sc-control" name="currency" required>
+          <div class="davipay-sc-row">
+            <label class="davipay-sc-label">Divisa</label>
+            <select class="davipay-sc-control" name="currency" required>
               <option value="COP" <?php selected($s['default_currency'], 'COP'); ?>>COP</option>
               <option value="USD" <?php selected($s['default_currency'], 'USD'); ?>>USD</option>
             </select>
@@ -937,9 +937,9 @@ add_shortcode('epayco_smart_checkout', function () {
           <input type="hidden" name="currency" value="<?php echo esc_attr($s['default_currency']); ?>">
         <?php endif; ?>
 
-        <button type="button" class="epayco-sc-btn"
-          data-epayco-sc-pay="1"><?php echo esc_html($s['button_text']); ?></button>
-        <div class="epayco-sc-msg" aria-live="polite"></div>
+        <button type="button" class="davipay-sc-btn"
+          data-davipay-sc-pay="1"><?php echo esc_html($s['button_text']); ?></button>
+        <div class="davipay-sc-msg" aria-live="polite"></div>
 
       </div>
     </form>
@@ -950,7 +950,7 @@ add_shortcode('epayco_smart_checkout', function () {
 
 
 /** Render description template */
-function epayco_scs_render_payment_description($settings, $amount, $currency, $page_title = '')
+function davipay_scs_render_payment_description($settings, $amount, $currency, $page_title = '')
 {
   $tpl = isset($settings['payment_description']) && $settings['payment_description'] !== '' ? (string) $settings['payment_description'] : 'Pago en {site_name}';
   $repl = [
@@ -964,11 +964,11 @@ function epayco_scs_render_payment_description($settings, $amount, $currency, $p
 }
 
 /** Helper: Apify token */
-function epayco_scs_get_token($public, $private)
+function davipay_scs_get_token($public, $private)
 {
   $basic = base64_encode($public . ':' . $private);
 
-  $res = wp_remote_post('https://apify.epayco.co/login', [
+  $res = wp_remote_post('__API_DAVIPAY__/login', [
     'headers' => [
       'Content-Type' => 'application/json',
       'Authorization' => 'Basic ' . $basic,
@@ -983,18 +983,18 @@ function epayco_scs_get_token($public, $private)
   $body = wp_remote_retrieve_body($res);
 
   if ($code < 200 || $code >= 300)
-    return new WP_Error('epayco_login_failed', $body ?: 'Login failed');
+    return new WP_Error('davipay_login_failed', $body ?: 'Login failed');
 
   $json = json_decode($body, true);
   $token = $json['token'] ?? ($json['data']['token'] ?? null);
   if (!$token)
-    return new WP_Error('epayco_no_token', 'No token returned');
+    return new WP_Error('davipay_no_token', 'No token returned');
   return $token;
 }
 
-function epayco_scs_create_session($token, $payload)
+function davipay_scs_create_session($token, $payload)
 {
-  $res = wp_remote_post('https://apify.epayco.co/payment/session/create', [
+  $res = wp_remote_post('__API_DAVIPAY__/payment/session/create', [
     'headers' => [
       'Content-Type' => 'application/json',
       'Authorization' => 'Bearer ' . $token,
@@ -1010,24 +1010,24 @@ function epayco_scs_create_session($token, $payload)
   $body = wp_remote_retrieve_body($res);
 
   if ($code < 200 || $code >= 300)
-    return new WP_Error('epayco_session_failed', $body ?: 'Session create failed');
+    return new WP_Error('davipay_session_failed', $body ?: 'Session create failed');
 
   $json = json_decode($body, true);
   $sessionId = $json['data']['sessionId'] ?? null;
   if (!$sessionId)
-    return new WP_Error('epayco_no_session', 'No sessionId returned');
+    return new WP_Error('davipay_no_session', 'No sessionId returned');
 
   return $sessionId;
 }
 
 /** AJAX endpoint */
-add_action('wp_ajax_nopriv_epayco_create_session', 'epayco_scs_ajax_create_session');
-add_action('wp_ajax_epayco_create_session', 'epayco_scs_ajax_create_session');
+add_action('wp_ajax_nopriv_davipay_create_session', 'davipay_scs_ajax_create_session');
+add_action('wp_ajax_davipay_create_session', 'davipay_scs_ajax_create_session');
 
-function epayco_scs_ajax_create_session()
+function davipay_scs_ajax_create_session()
 {
   $nonce = isset($_POST['nonce']) ? sanitize_text_field($_POST['nonce']) : '';
-  if (!wp_verify_nonce($nonce, 'epayco_scs_nonce')) {
+  if (!wp_verify_nonce($nonce, 'davipay_scs_nonce')) {
     wp_send_json_error(['message' => 'Nonce inválido o expirado. Recarga la página e intenta de nuevo.'], 403);
   }
 
@@ -1039,28 +1039,28 @@ function epayco_scs_ajax_create_session()
   if ($amount <= 0)
     wp_send_json_error(['message' => 'Monto inválido'], 400);
 
-  $s = epayco_scs_get_settings();
+  $s = davipay_scs_get_settings();
 
-  $public = $s['epayco_public_key'] ?? '';
-  $private = $s['epayco_private_key'] ?? '';
+  $public = $s['davipay_public_key'] ?? '';
+  $private = $s['davipay_private_key'] ?? '';
   if (!$public || !$private)
-    wp_send_json_error(['message' => 'Faltan credenciales ePayco. Ve a Settings → ePayco Smart Checkout y configúralas.'], 500);
-  $token = epayco_scs_get_token($public, $private);
+    wp_send_json_error(['message' => 'Faltan credenciales DaviPay. Ve a Settings → DaviPay Smart Checkout y configúralas.'], 500);
+  $token = davipay_scs_get_token($public, $private);
   if (is_wp_error($token))
     wp_send_json_error(['message' => $token->get_error_message()], 502);
 
   $payload = [
     'checkout_version' => '2',
     'name' => !empty($s['payment_name']) ? $s['payment_name'] : 'Pago en WordPress',
-    'description' => epayco_scs_render_payment_description($s, $amount, $currency, isset($_POST['page_title']) ? sanitize_text_field($_POST['page_title']) : ''),
+    'description' => davipay_scs_render_payment_description($s, $amount, $currency, isset($_POST['page_title']) ? sanitize_text_field($_POST['page_title']) : ''),
     'currency' => in_array($currency, ['COP', 'USD'], true) ? $currency : 'COP',
     'amount' => $amount,
     'response' => !empty($s['url_response']) ? $s['url_response'] : (isset($_POST['url_response']) ? esc_url_raw($_POST['url_response']) : home_url()),
-    'confirmation' => home_url('/?epayco_confirmation=1'), // Webhook placeholder
+    'confirmation' => home_url('/?davipay_confirmation=1'), // Webhook placeholder
     'test' => (string) $s['test'] === '1' ? true : false, // EXPLICITLY set test mode
   ];
 
-  $sessionId = epayco_scs_create_session($token, $payload);
+  $sessionId = davipay_scs_create_session($token, $payload);
   if (is_wp_error($sessionId))
     wp_send_json_error(['message' => $sessionId->get_error_message()], 502);
 
@@ -1068,16 +1068,16 @@ function epayco_scs_ajax_create_session()
 }
 
 /** AJAX endpoint to refresh TRM */
-add_action('wp_ajax_epayco_refresh_trm', 'epayco_scs_ajax_refresh_trm');
+add_action('wp_ajax_davipay_refresh_trm', 'davipay_scs_ajax_refresh_trm');
 
-function epayco_scs_ajax_refresh_trm()
+function davipay_scs_ajax_refresh_trm()
 {
   if (!current_user_can('manage_options')) {
     wp_send_json_error(['message' => 'No autorizado'], 403);
   }
 
-  delete_transient(EPAYCO_SCS_TRM_TRANSIENT);
-  $trm = epayco_scs_get_trm_today();
+  delete_transient(DAVIPAY_SCS_TRM_TRANSIENT);
+  $trm = davipay_scs_get_trm_today();
 
   wp_send_json_success([
     'trm' => $trm['trm'],

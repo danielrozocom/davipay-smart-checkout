@@ -1,16 +1,16 @@
-# ePayco Smart Checkout
+# DaviPay Smart Checkout
 
-Plugin de WordPress para integrar el **ePayco Smart Checkout v2** mediante `sessionId` (API Apify). Panel de ajustes completo, compatible con Elementor y optimizado para móvil.
+Plugin de WordPress para integrar el **DaviPay Smart Checkout v2** mediante `sessionId` (API Apify). Panel de ajustes completo, compatible con Elementor y optimizado para móvil.
 
 ---
 
 ## 🚀 Características
 
-- Shortcode `[epayco_smart_checkout]` para insertar el formulario de pago en cualquier página o widget de Elementor.
-- Panel de ajustes en **Ajustes > ePayco Smart Checkout**.
+- Shortcode `[davipay_smart_checkout]` para insertar el formulario de pago en cualquier página o widget de Elementor.
+- Panel de ajustes en **Ajustes > DaviPay Smart Checkout**.
 - Soporte de dos modos de checkout:
   - **In-site (onpage)**: se abre dentro de tu página.
-  - **Externo (standard)**: redirige al usuario a la pasarela de ePayco.
+  - **Externo (standard)**: redirige al usuario a la pasarela de DaviPay.
 - En **móvil, siempre usa el modo standard** automáticamente para evitar problemas de zoom.
 - **Límites de monto** configurables por divisa (COP y USD).
   - COP con formato de miles automático (`5.000`, `50.000`…).
@@ -22,17 +22,17 @@ Plugin de WordPress para integrar el **ePayco Smart Checkout v2** mediante `sess
 - Color del botón personalizable con color picker de WordPress.
 - Soporte de fuentes: Google Fonts (selector de presets) o fuente personalizada por URL.
 - Compatible con **Cloudflare Rocket Loader**, **Autoptimize**, **LiteSpeed Cache**, **WP Rocket**.
-- Código limpio, sin dependencias de terceros (aparte de ePayco).
+- Código limpio, sin dependencias de terceros (aparte de DaviPay).
 
 ---
 
 ## 📋 Instalación
 
-1. Descarga el archivo `epayco-smart-checkout.zip` de la sección [Releases](../../releases).
+1. Descarga el archivo `davipay-smart-checkout.zip` de la sección [Releases](../../releases).
 2. En tu panel de WordPress, ve a **Plugins > Añadir nuevo > Subir plugin**.
 3. Selecciona el archivo ZIP y haz clic en **Instalar ahora**.
 4. Activa el plugin.
-5. Ve a **Ajustes > ePayco Smart Checkout** y configura tus credenciales de ePayco (**Public Key** y **Private Key**).
+5. Ve a **Ajustes > DaviPay Smart Checkout** y configura tus credenciales de DaviPay (**Public Key** y **Private Key**).
 
 ---
 
@@ -40,12 +40,12 @@ Plugin de WordPress para integrar el **ePayco Smart Checkout v2** mediante `sess
 
 | Campo                        | Descripción                                                                 |
 |------------------------------|-----------------------------------------------------------------------------|
-| Public Key                   | Llave pública de tu cuenta ePayco.                                          |
-| Private Key                  | Llave privada de tu cuenta ePayco (solo se usa en el servidor).             |
+| Public Key                   | Llave pública de tu cuenta DaviPay.                                          |
+| Private Key                  | Llave privada de tu cuenta DaviPay (solo se usa en el servidor).             |
 | Entorno                      | **Pruebas** (sandbox) o **Producción**.                                     |
 | Modo (desktop)               | `In-site (onpage)` o `Externo (standard)`.                                  |
 | Texto del botón              | El texto que aparece en el botón de pago.                                   |
-| Nombre del pago              | Nombre que se envía a ePayco como `name`.                                   |
+| Nombre del pago              | Nombre que se envía a DaviPay como `name`.                                   |
 | Descripción del pago         | Plantilla de descripción. Variables: `{site_name}`, `{amount}`, `{currency}`, `{date}`, `{page_title}`. |
 | URL de Respuesta             | Redirección al finalizar el pago. Si se deja vacío, usa la página actual.   |
 | Divisa por defecto           | `COP` o `USD`.                                                              |
@@ -62,7 +62,7 @@ Plugin de WordPress para integrar el **ePayco Smart Checkout v2** mediante `sess
 Pega en cualquier página, post o widget de Elementor:
 
 ```
-[epayco_smart_checkout]
+[davipay_smart_checkout]
 ```
 
 También admite parámetros por URL para prellenar el formulario:
@@ -76,15 +76,15 @@ https://tusitio.com/pagos/?amount=50000&currency=COP
 ## 📁 Estructura del Plugin
 
 ```
-epayco-smart-checkout/
-├── epayco-smart-checkout.php   # Archivo principal del plugin
+davipay-smart-checkout/
+├── davipay-smart-checkout.php   # Archivo principal del plugin
 ├── readme.txt                  # Changelog y descripción
 ├── admin/
 │   ├── admin.css               # Estilos del panel de administración
 │   └── admin.js                # Script del panel de administración
 └── assets/
-    ├── epayco-sc.css           # Estilos del formulario de pago
-    └── epayco-sc.js            # Lógica del formulario de pago
+    ├── davipay-sc.css           # Estilos del formulario de pago
+    └── davipay-sc.js            # Lógica del formulario de pago
 ```
 
 ---
@@ -98,7 +98,7 @@ epayco-smart-checkout/
 - **Fix de compatibilidad**: envuelve el objeto de configuración del checkout en un Proxy de JavaScript para ocultar dinámicamente la propiedad `key`. Esto soluciona los errores de "Expected a value of type never" causados por prototype pollution de la propiedad `key` (común en temas o plugins de WordPress de terceros).
 
 ### v1.2.3
-- **Fix crítico**: corregido el error `At path: sessionId -- Expected a value of type never` al abrir el checkout. Se eliminó el parámetro `key` del objeto de configuración de `ePayco.checkout.configure()` al usar el flujo de sesión (incompatibles en la librería `checkout-v2.js`).
+- **Fix crítico**: corregido el error `At path: sessionId -- Expected a value of type never` al abrir el checkout. Se eliminó el parámetro `key` del objeto de configuración de `__OBJ_DAVIPAY__.configure()` al usar el flujo de sesión (incompatibles en la librería `checkout-v2.js`).
 - Formato visual de montos en el admin: COP muestra miles con puntos (`5.000`), USD con coma y decimal (`1,250.00`).
 - Sanitización mejorada en PHP para guardar correctamente los montos con separadores de miles.
 
@@ -109,7 +109,7 @@ epayco-smart-checkout/
 - Agregada validación en tiempo real: bloquea/habilita el botón de pago si el monto está fuera del rango permitido.
 
 ### v1.2.0
-- Corrección de error fatal de PHP (cierre faltante en `epayco_scs_field_limits`).
+- Corrección de error fatal de PHP (cierre faltante en `davipay_scs_field_limits`).
 
 ### v1.1.9
 - Soporte de decimales en montos y límites de transacción.
@@ -120,7 +120,7 @@ epayco-smart-checkout/
 
 ### v1.1.6
 - Formato automático de miles (puntos) al digitar el monto.
-- Valor enviado a ePayco como número limpio.
+- Valor enviado a DaviPay como número limpio.
 
 ### v1.1.4
 - Agregada opción "URL de Respuesta" en los ajustes.
@@ -134,7 +134,7 @@ epayco-smart-checkout/
 
 ## 🔒 Seguridad
 
-- La **Private Key** solo se utiliza en el servidor (PHP) para autenticar contra la API de ePayco. Nunca se expone al navegador.
+- La **Private Key** solo se utiliza en el servidor (PHP) para autenticar contra la API de DaviPay. Nunca se expone al navegador.
 - Todos los inputs del admin están sanitizados con las funciones estándar de WordPress (`sanitize_text_field`, `esc_url_raw`, `floatval`, etc.).
 - El nonce de WordPress protege el endpoint AJAX contra solicitudes no autorizadas.
 

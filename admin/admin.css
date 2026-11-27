@@ -1,28 +1,28 @@
 :root {
-  --epayco-primary: #f57f20; /* ePayco Orange */
-  --epayco-secondary: #2b3990; /* ePayco Blue */
-  --epayco-bg: #f8fafc;
-  --epayco-card-bg: #ffffff;
-  --epayco-border: #e2e8f0;
-  --epayco-text: #334155;
-  --epayco-text-muted: #64748b;
-  --epayco-success-bg: #dcfce7;
-  --epayco-success-text: #166534;
-  --epayco-warn-bg: #fef9c3;
-  --epayco-warn-text: #854d0e;
-  --epayco-font: 'Inter', system-ui, -apple-system, sans-serif;
+  --davipay-primary: #f57f20; /* DaviPay Orange */
+  --davipay-secondary: #2b3990; /* DaviPay Blue */
+  --davipay-bg: #f8fafc;
+  --davipay-card-bg: #ffffff;
+  --davipay-border: #e2e8f0;
+  --davipay-text: #334155;
+  --davipay-text-muted: #64748b;
+  --davipay-success-bg: #dcfce7;
+  --davipay-success-text: #166534;
+  --davipay-warn-bg: #fef9c3;
+  --davipay-warn-text: #854d0e;
+  --davipay-font: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-.epayco-sc-admin-wrap {
-  font-family: var(--epayco-font);
-  color: var(--epayco-text);
+.davipay-sc-admin-wrap {
+  font-family: var(--davipay-font);
+  color: var(--davipay-text);
   max-width: 900px;
   margin: 20px 20px 0 0;
 }
 
-.epayco-sc-admin-wrap h1 {
+.davipay-sc-admin-wrap h1 {
   font-weight: 700;
-  color: var(--epayco-secondary);
+  color: var(--davipay-secondary);
   margin-bottom: 24px;
   display: flex;
   align-items: center;
@@ -30,7 +30,7 @@
 }
 
 /* --- Cards Grid --- */
-.epayco-sc-admin-grid {
+.davipay-sc-admin-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 20px;
@@ -38,28 +38,28 @@
 }
 
 @media (min-width: 768px) {
-  .epayco-sc-admin-grid {
+  .davipay-sc-admin-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-.epayco-sc-card {
-  background: var(--epayco-card-bg);
-  border: 1px solid var(--epayco-border);
+.davipay-sc-card {
+  background: var(--davipay-card-bg);
+  border: 1px solid var(--davipay-border);
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.epayco-sc-card:hover {
+.davipay-sc-card:hover {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
-.epayco-sc-card h2 {
+.davipay-sc-card h2 {
   font-size: 16px;
   font-weight: 600;
-  color: var(--epayco-secondary);
+  color: var(--davipay-secondary);
   margin: 0 0 16px;
   display: flex;
   align-items: center;
@@ -67,7 +67,7 @@
 }
 
 /* --- Status Badges --- */
-.epayco-sc-pill {
+.davipay-sc-pill {
   display: inline-flex;
   align-items: center;
   padding: 4px 12px;
@@ -78,18 +78,18 @@
   color: #475569;
 }
 
-.epayco-sc-badge-ok {
-  background: var(--epayco-success-bg);
-  color: var(--epayco-success-text);
+.davipay-sc-badge-ok {
+  background: var(--davipay-success-bg);
+  color: var(--davipay-success-text);
 }
 
-.epayco-sc-badge-warn {
-  background: var(--epayco-warn-bg);
-  color: var(--epayco-warn-text);
+.davipay-sc-badge-warn {
+  background: var(--davipay-warn-bg);
+  color: var(--davipay-warn-text);
 }
 
 /* --- Shortcode Box --- */
-code#epayco-sc-shortcode {
+code#davipay-sc-shortcode {
   display: block;
   background: #1e293b;
   color: #a5b4fc;
@@ -104,8 +104,8 @@ code#epayco-sc-shortcode {
 
 /* --- Buttons --- */
 .button.button-primary {
-  background: var(--epayco-secondary) !important;
-  border-color: var(--epayco-secondary) !important;
+  background: var(--davipay-secondary) !important;
+  border-color: var(--davipay-secondary) !important;
   transition: all 0.2s;
 }
 
@@ -115,23 +115,23 @@ code#epayco-sc-shortcode {
 }
 
 /* --- Form Styles Rewrite --- */
-.epayco-sc-admin-wrap .form-table th {
+.davipay-sc-admin-wrap .form-table th {
   font-weight: 600;
-  color: var(--epayco-secondary);
+  color: var(--davipay-secondary);
   padding: 24px 10px 24px 0;
   width: 220px;
 }
 
-.epayco-sc-admin-wrap .form-table td {
+.davipay-sc-admin-wrap .form-table td {
   padding: 24px 10px;
 }
 
 /* Inputs */
-.epayco-sc-admin-wrap input[type="text"],
-.epayco-sc-admin-wrap input[type="password"],
-.epayco-sc-admin-wrap input[type="number"],
-.epayco-sc-admin-wrap input[type="url"],
-.epayco-sc-admin-wrap select {
+.davipay-sc-admin-wrap input[type="text"],
+.davipay-sc-admin-wrap input[type="password"],
+.davipay-sc-admin-wrap input[type="number"],
+.davipay-sc-admin-wrap input[type="url"],
+.davipay-sc-admin-wrap select {
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   padding: 0 12px;
@@ -143,33 +143,33 @@ code#epayco-sc-shortcode {
   max-width: 400px;
 }
 
-.epayco-sc-admin-wrap input:focus,
-.epayco-sc-admin-wrap select:focus {
-  border-color: var(--epayco-secondary);
-  box-shadow: 0 0 0 1px var(--epayco-secondary);
+.davipay-sc-admin-wrap input:focus,
+.davipay-sc-admin-wrap select:focus {
+  border-color: var(--davipay-secondary);
+  box-shadow: 0 0 0 1px var(--davipay-secondary);
 }
 
 /* Checkboxes & Radios */
-.epayco-sc-admin-wrap input[type="checkbox"],
-.epayco-sc-admin-wrap input[type="radio"] {
+.davipay-sc-admin-wrap input[type="checkbox"],
+.davipay-sc-admin-wrap input[type="radio"] {
   border-radius: 4px;
   border: 1px solid #cbd5e1;
   width: 18px;
   height: 18px;
 }
 
-.epayco-sc-admin-wrap input[type="radio"] {
+.davipay-sc-admin-wrap input[type="radio"] {
   border-radius: 50%;
 }
 
-.epayco-sc-admin-wrap input:checked {
-  background-color: var(--epayco-secondary);
-  border-color: var(--epayco-secondary);
+.davipay-sc-admin-wrap input:checked {
+  background-color: var(--davipay-secondary);
+  border-color: var(--davipay-secondary);
 }
 
 
 /* Toggle Switch Style for Checkboxes */
-.epayco-toggle {
+.davipay-toggle {
   position: relative;
   display: inline-block;
   width: 44px;
@@ -178,13 +178,13 @@ code#epayco-sc-shortcode {
   margin-right: 8px;
 }
 
-.epayco-toggle input { 
+.davipay-toggle input { 
   opacity: 0;
   width: 0;
   height: 0;
 }
 
-.epayco-slider {
+.davipay-slider {
   position: absolute;
   cursor: pointer;
   top: 0;
@@ -196,7 +196,7 @@ code#epayco-sc-shortcode {
   border-radius: 34px;
 }
 
-.epayco-slider:before {
+.davipay-slider:before {
   position: absolute;
   content: "";
   height: 18px;
@@ -208,23 +208,23 @@ code#epayco-sc-shortcode {
   border-radius: 50%;
 }
 
-input:checked + .epayco-slider {
-  background-color: var(--epayco-secondary);
+input:checked + .davipay-slider {
+  background-color: var(--davipay-secondary);
 }
 
-input:checked + .epayco-slider:before {
+input:checked + .davipay-slider:before {
   transform: translateX(20px);
 }
 
 /* Helper text */
-.description, .epayco-sc-muted {
+.description, .davipay-sc-muted {
   font-size: 13px;
-  color: var(--epayco-text-muted);
+  color: var(--davipay-text-muted);
   font-style: italic;
 }
 
 /* Sections */
-.epayco-sc-admin-wrap h2.title {
+.davipay-sc-admin-wrap h2.title {
   padding-bottom: 12px;
   border-bottom: 2px solid #e2e8f0;
   margin-top: 40px;
@@ -232,12 +232,12 @@ input:checked + .epayco-slider:before {
 }
 
 /* Hide number input spinners (arrows) */
-.epayco-sc-admin-wrap input[type="number"]::-webkit-outer-spin-button,
-.epayco-sc-admin-wrap input[type="number"]::-webkit-inner-spin-button {
+.davipay-sc-admin-wrap input[type="number"]::-webkit-outer-spin-button,
+.davipay-sc-admin-wrap input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-.epayco-sc-admin-wrap input[type="number"] {
+.davipay-sc-admin-wrap input[type="number"] {
   -moz-appearance: textfield;
 }

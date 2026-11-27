@@ -1,4 +1,4 @@
-=== ePayco Smart Checkout ===
+=== DaviPay Smart Checkout ===
 Stable tag: 1.3.1
 
 Cambios:
@@ -21,7 +21,7 @@ Cambios:
 
 - Public/Private Key ahora se configuran desde el panel del plugin (no wp-config.php).
 
-- Fix mobile: usa window.ePayco (según docs). Quitado hint de rango automático. 'Procesando…' solo en el mensaje.
+- Fix mobile: usa __WIN_DAVIPAY__ (según docs). Quitado hint de rango automático. 'Procesando…' solo en el mensaje.
 
 - v3.1: eliminado totalmente el borde del contenedor del formulario.
 
@@ -35,19 +35,19 @@ Cambios:
 
 - v1.1.4: Agregada opción "URL de Respuesta" en los ajustes para redirigir al usuario a una página personalizada al finalizar el pago.
 
-- v1.1.6: Agregado formato automático de miles (puntos) al digitar el monto, enviando el valor como entero limpio a ePayco.
+- v1.1.6: Agregado formato automático de miles (puntos) al digitar el monto, enviando el valor como entero limpio a DaviPay.
 
 - v1.1.7: Corregida asociación de la llave pública en la inicialización del checkout.
 
 - v1.1.9: Soporte de decimales en montos y límites de transacción, y corrección para permitir guardar y editar los límites USD manualmente al desactivar la sincronización automática.
 
-- v1.2.0: Corrección de error fatal de PHP (falta de cierre en la función epayco_scs_field_limits en la administración).
+- v1.2.0: Corrección de error fatal de PHP (falta de cierre en la función davipay_scs_field_limits en la administración).
 
 - v1.2.1: Agregada validación en tiempo real para bloquear/habilitar el botón de pago y alertar si el monto está fuera del rango permitido.
 
 - v1.2.2: Reempaquetado del plugin para forzar la actualización de WordPress.
 
-- v1.2.3: Fix crítico: eliminado el parámetro `key` de `ePayco.checkout.configure()` al usar el flujo de sessionId, corrigiendo el error "At path: sessionId -- Expected a value of type never". Formato de montos en admin: COP con puntos de miles (5.000), USD con coma y decimal (1,250.00). Sanitización mejorada en PHP para guardar montos con separadores correctamente.
+- v1.2.3: Fix crítico: eliminado el parámetro `key` de `__OBJ_DAVIPAY__.configure()` al usar el flujo de sessionId, corrigiendo el error "At path: sessionId -- Expected a value of type never". Formato de montos en admin: COP con puntos de miles (5.000), USD con coma y decimal (1,250.00). Sanitización mejorada en PHP para guardar montos con separadores correctamente.
 
 - v1.2.4: Fix de compatibilidad: se envolvió el objeto de configuración del checkout en un Proxy de JavaScript para ocultar dinámicamente la propiedad `key`. Esto soluciona los errores de "Expected a value of type never" causados por prototype pollution (cuando otros plugins o temas de WordPress definen Object.prototype.key de forma global).
 
@@ -59,8 +59,8 @@ Cambios:
 
 - v1.2.8: Fix definitivo: se reemplazó el Proxy por un objeto congelafo (Object.freeze) con prototipo nulo (Object.create(null)). Esto elimina por completo cualquier interferencia de prototype pollution de otros plugins/temas en la configuración del checkout.
 
-- v1.2.9: Fix de compatibilidad con checkout-v2.js: se agregó fallback para pasar sessionId directamente como string si configure(config) falla con "Expected a value of type never". Esto cubre cambios recientes en la API de ePayco.
+- v1.2.9: Fix de compatibilidad con checkout-v2.js: se agregó fallback para pasar sessionId directamente como string si configure(config) falla con "Expected a value of type never". Esto cubre cambios recientes en la API de DaviPay.
 
-- v1.3.0: Ajuste según documentación oficial de ePayco Smart Checkout v2: configure() recibe un objeto plano con sessionId/type/test y los eventos se manejan con setHooks({ onCreated, onResponse, onErrors, onClosed }). Se eliminaron workarounds de prototype pollution y fallbacks innecesarios.
+- v1.3.0: Ajuste según documentación oficial de DaviPay Smart Checkout v2: configure() recibe un objeto plano con sessionId/type/test y los eventos se manejan con setHooks({ onCreated, onResponse, onErrors, onClosed }). Se eliminaron workarounds de prototype pollution y fallbacks innecesarios.
 
-- v1.3.1: Fix crítico: se actualizó el versionado de assets (epayco-sc.js y admin) para usar EPAYCO_SCS_VERSION en lugar de "3.8.2" hardcodeado. Esto evita que el navegador sirva una versión cacheada vieja del script tras actualizar el plugin.
+- v1.3.1: Fix crítico: se actualizó el versionado de assets (davipay-sc.js y admin) para usar DAVIPAY_SCS_VERSION en lugar de "3.8.2" hardcodeado. Esto evita que el navegador sirva una versión cacheada vieja del script tras actualizar el plugin.
