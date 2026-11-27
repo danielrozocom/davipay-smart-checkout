@@ -15,6 +15,12 @@ define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
 define('DAVIPAY_SCS_VERSION', '1.3.2');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
+require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-epayco-gateway.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-ajax-handler.php';
+
+(new Davipay_SCS_Ajax_Handler(new Davipay_SCS_Epayco_Gateway()))->register();
+
 /**
  * GitHub Auto-Updater
  * Hooks into WordPress's update mechanism to detect newer releases on GitHub.
@@ -1017,124 +1023,4 @@ function davipay_scs_render_payment_description($settings, $amount, $currency, $
 }
 
 /** Helper: Apify token */
-function davipay_scs_get_token($public, $private)
-{
-  $basic = base64_encode($public . ':' . $private);
-
-  $res = wp_remote_post('__API_DAVIPAY__/login', [
-    'headers' => [
-      'Content-Type' => 'application/json',
-      'Authorization' => 'Basic ' . $basic,
-    ],
-    'timeout' => 20,
-  ]);
-
-  if (is_wp_error($res))
-    return $res;
-
-  $code = wp_remote_retrieve_response_code($res);
-  $body = wp_remote_retrieve_body($res);
-
-  if ($code < 200 || $code >= 300)
-    return new WP_Error('davipay_login_failed', $body ?: 'Login failed');
-
-  $json = json_decode($body, true);
-  $token = $json['token'] ?? ($json['data']['token'] ?? null);
-  if (!$token)
-    return new WP_Error('davipay_no_token', 'No token returned');
-  return $token;
-}
-
-function davipay_scs_create_session($token, $payload)
-{
-  $res = wp_remote_post('__API_DAVIPAY__/payment/session/create', [
-    'headers' => [
-      'Content-Type' => 'application/json',
-      'Authorization' => 'Bearer ' . $token,
-    ],
-    'body' => wp_json_encode($payload),
-    'timeout' => 20,
-  ]);
-
-  if (is_wp_error($res))
-    return $res;
-
-  $code = wp_remote_retrieve_response_code($res);
-  $body = wp_remote_retrieve_body($res);
-
-  if ($code < 200 || $code >= 300)
-    return new WP_Error('davipay_session_failed', $body ?: 'Session create failed');
-
-  $json = json_decode($body, true);
-  $sessionId = $json['data']['sessionId'] ?? null;
-  if (!$sessionId)
-    return new WP_Error('davipay_no_session', 'No sessionId returned');
-
-  return $sessionId;
-}
-
-/** AJAX endpoint */
-add_action('wp_ajax_nopriv_davipay_create_session', 'davipay_scs_ajax_create_session');
-add_action('wp_ajax_davipay_create_session', 'davipay_scs_ajax_create_session');
-
-function davipay_scs_ajax_create_session()
-{
-  $nonce = isset($_POST['nonce']) ? sanitize_text_field($_POST['nonce']) : '';
-  if (!wp_verify_nonce($nonce, 'davipay_scs_nonce')) {
-    wp_send_json_error(['message' => 'Nonce inválido o expirado. Recarga la página e intenta de nuevo.'], 403);
-  }
-
-  $post_amount = isset($_POST['amount']) ? str_replace(',', '.', sanitize_text_field($_POST['amount'])) : '0';
-  $clean_amount_str = preg_replace('/[^0-9.]/', '', $post_amount);
-  $amount = floatval($clean_amount_str);
-  $currency = isset($_POST['currency']) ? strtoupper(sanitize_text_field($_POST['currency'])) : 'COP';
-
-  if ($amount <= 0)
-    wp_send_json_error(['message' => 'Monto inválido'], 400);
-
-  $s = davipay_scs_get_settings();
-
-  $public = $s['davipay_public_key'] ?? '';
-  $private = $s['davipay_private_key'] ?? '';
-  if (!$public || !$private)
-    wp_send_json_error(['message' => 'Faltan credenciales DaviPay. Ve a Settings → DaviPay Smart Checkout y configúralas.'], 500);
-  $token = davipay_scs_get_token($public, $private);
-  if (is_wp_error($token))
-    wp_send_json_error(['message' => $token->get_error_message()], 502);
-
-  $payload = [
-    'checkout_version' => '2',
-    'name' => !empty($s['payment_name']) ? $s['payment_name'] : 'Pago en WordPress',
-    'description' => davipay_scs_render_payment_description($s, $amount, $currency, isset($_POST['page_title']) ? sanitize_text_field($_POST['page_title']) : ''),
-    'currency' => in_array($currency, ['COP', 'USD'], true) ? $currency : 'COP',
-    'amount' => $amount,
-    'response' => !empty($s['url_response']) ? $s['url_response'] : (isset($_POST['url_response']) ? esc_url_raw($_POST['url_response']) : home_url()),
-    'confirmation' => home_url('/?davipay_confirmation=1'), // Webhook placeholder
-    'test' => (string) $s['test'] === '1' ? true : false, // EXPLICITLY set test mode
-  ];
-
-  $sessionId = davipay_scs_create_session($token, $payload);
-  if (is_wp_error($sessionId))
-    wp_send_json_error(['message' => $sessionId->get_error_message()], 502);
-
-  wp_send_json_success(['sessionId' => $sessionId]);
-}
-
-/** AJAX endpoint to refresh TRM */
-add_action('wp_ajax_davipay_refresh_trm', 'davipay_scs_ajax_refresh_trm');
-
-function davipay_scs_ajax_refresh_trm()
-{
-  if (!current_user_can('manage_options')) {
-    wp_send_json_error(['message' => 'No autorizado'], 403);
-  }
-
-  delete_transient(DAVIPAY_SCS_TRM_TRANSIENT);
-  $trm = davipay_scs_get_trm_today();
-
-  wp_send_json_success([
-    'trm' => $trm['trm'],
-    'vigenciadesde' => $trm['vigenciadesde'],
-    'fetched_at' => $trm['fetched_at']
-  ]);
-}
+// Payment gateway & AJAX endpoints are handled by Davipay_SCS_Ajax_Handler in includes/.

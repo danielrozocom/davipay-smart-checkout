@@ -1,0 +1,82 @@
+<?php
+
+if (!defined('ABSPATH')) {
+  exit;
+}
+
+/**
+ * ePayco / DaviPay Apify v2 gateway implementation.
+ */
+class Davipay_SCS_Epayco_Gateway implements Davipay_SCS_Payment_Gateway_Interface
+{
+  /** @var string */
+  private $base_url;
+
+  public function __construct($base_url = 'https://apify.epayco.co')
+  {
+    $this->base_url = rtrim($base_url, '/');
+  }
+
+  public function get_token($public, $private)
+  {
+    $basic = base64_encode($public . ':' . $private);
+
+    $res = wp_remote_post($this->base_url . '/login', [
+      'headers' => [
+        'Content-Type'  => 'application/json',
+        'Authorization' => 'Basic ' . $basic,
+      ],
+      'timeout' => 20,
+    ]);
+
+    if (is_wp_error($res)) {
+      return $res;
+    }
+
+    $code = wp_remote_retrieve_response_code($res);
+    $body = wp_remote_retrieve_body($res);
+
+    if ($code < 200 || $code >= 300) {
+      return new WP_Error('davipay_login_failed', $body ?: 'Login failed');
+    }
+
+    $json = json_decode($body, true);
+    $token = $json['token'] ?? ($json['data']['token'] ?? null);
+    if (!$token) {
+      return new WP_Error('davipay_no_token', 'No token returned');
+    }
+
+    return $token;
+  }
+
+  public function create_session($token, array $payload)
+  {
+    $res = wp_remote_post($this->base_url . '/payment/session/create', [
+      'headers' => [
+        'Content-Type'  => 'application/json',
+        'Authorization' => 'Bearer ' . $token,
+      ],
+      'body'    => wp_json_encode($payload),
+      'timeout' => 20,
+    ]);
+
+    if (is_wp_error($res)) {
+      return $res;
+    }
+
+    $code = wp_remote_retrieve_response_code($res);
+    $body = wp_remote_retrieve_body($res);
+
+    if ($code < 200 || $code >= 300) {
+      return new WP_Error('davipay_session_failed', $body ?: 'Session create failed');
+    }
+
+    $json = json_decode($body, true);
+    $session_id = $json['data']['sessionId'] ?? null;
+    if (!$session_id) {
+      return new WP_Error('davipay_no_session', 'No sessionId returned');
+    }
+
+    return $session_id;
+  }
+}
