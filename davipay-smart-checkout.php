@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.16
+ * Version: 1.3.19
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.16');
+define('DAVIPAY_SCS_VERSION', '1.3.19');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1013,10 +1013,24 @@ function davipay_scs_enqueue_front_assets()
 
 function davipay_scs_field_payment_name()
 {
-  $s = davipay_scs_get_settings(); ?>
+  $s = davipay_scs_get_settings();
+  $val = $s['payment_name'] ?? 'Pago en WordPress';
+  $preview = strtr($val, [
+    '{site_name}'  => get_bloginfo('name'),
+    '{amount}'     => '50000',
+    '{currency}'   => $s['default_currency'] ?? 'COP',
+    '{date}'       => function_exists('wp_date') ? wp_date('Y-m-d') : date_i18n('Y-m-d'),
+    '{page_title}' => 'Pagos',
+  ]); ?>
   <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[payment_name]"
-    value="<?php echo esc_attr($s['payment_name'] ?? 'Pago en WordPress'); ?>" />
-  <p class="description">Se envía a DaviPay como <code>name</code>.</p>
+    value="<?php echo esc_attr($val); ?>" />
+  <p class="description">
+    Se envía a DaviPay como <code>name</code>. Variables: <code>{site_name}</code>, <code>{amount}</code>,
+    <code>{currency}</code>, <code>{date}</code>, <code>{page_title}</code>.
+  </p>
+  <div style="margin-top:8px;padding:8px 12px;border:1px solid #e4e4e7;border-radius:6px;background:#fafafa;font-size:12px;color:#52525b;max-width:420px;">
+    <strong style="color:#09090b;">Vista previa:</strong> <?php echo esc_html($preview); ?>
+  </div>
 <?php }
 
 function davipay_scs_field_payment_description()
@@ -1169,7 +1183,7 @@ add_shortcode('davipay_response', function () {
               $days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
               $months = ['', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
               $ampm = $dt->format('A') === 'AM' ? 'A.M.' : 'P.M.';
-              $fmt_date = $days[(int) $dt->format('w')] . ' ' . $dt->format('d') . '/' . $months[(int) $dt->format('n')] . '/' . $dt->format('Y') . ' ' . $dt->format('h:i:s') . ' ' . $ampm;
+              $fmt_date = $days[(int) $dt->format('w')] . ' ' . $dt->format('d') . '/' . $months[(int) $dt->format('n')] . '/' . $dt->format('Y') . ' - ' . $dt->format('h:i:s') . ' ' . $ampm;
             } catch (Exception $e) {
               $fmt_date = $raw_date;
             }

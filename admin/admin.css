@@ -17,7 +17,7 @@
 .davipay-sc-admin-wrap {
   font-family: var(--davipay-font);
   color: var(--davipay-text);
-  max-width: 1320px;
+  max-width: 100%;
   margin: 24px 20px 0 0;
 }
 
