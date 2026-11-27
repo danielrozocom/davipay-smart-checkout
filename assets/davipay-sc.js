@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
 
   // Global UX guards (delegated):
   // - Prevent arrow keys / PgUp PgDn from changing numeric-like inputs for "amount"
@@ -49,9 +49,9 @@
 
     function isReady() {
       return !!(
-        __WIN_DAVIPAY__ &&
-        __WIN_DAVIPAY__.checkout &&
-        typeof __WIN_DAVIPAY__.checkout.configure === "function"
+        window.ePayco &&
+        window.ePayco.checkout &&
+        typeof window.ePayco.checkout.configure === "function"
       );
     }
 
@@ -62,7 +62,7 @@
       if (isReady()) return resolve(true);
 
       // If the script tag isn't present (or got stripped), inject it
-      const SRC = "__CHECKOUT_DAVIPAY__/checkout-v2.js";
+      const SRC = "https://checkout.epayco.co/checkout-v2.js";
       const existing =
         document.querySelector('script[src="' + SRC + '"]') ||
         document.getElementById("davipay-checkout-v2-js");
@@ -105,8 +105,8 @@
 
     function getLimitsFor(cur) {
       const limits =
-        __WIN_DAVIPAY___SC && __WIN_DAVIPAY___SC.limits
-          ? __WIN_DAVIPAY___SC.limits
+        window.DAVIPAY_SC && window.DAVIPAY_SC.limits
+          ? window.DAVIPAY_SC.limits
           : { COP: { min: 5000, max: 5000000 }, USD: { min: 1, max: 999999 } };
       const useCur = String(cur || "COP").toUpperCase();
       return limits[useCur] || limits["COP"] || { min: 0, max: Number.MAX_SAFE_INTEGER };
@@ -114,7 +114,7 @@
 
     function updateRangeHint() {
       if (!rangeHint) return;
-      const cur = currency && currency.value ? String(currency.value).toUpperCase() : (__WIN_DAVIPAY___SC.defaultCurrency || "COP");
+      const cur = currency && currency.value ? String(currency.value).toUpperCase() : (window.DAVIPAY_SC.defaultCurrency || "COP");
       const lim = getLimitsFor(cur);
       rangeHint.textContent = `Rango permitido: ${fmt(lim.min, cur)} - ${fmt(lim.max, cur)}`;
     }
@@ -123,7 +123,7 @@
       if (!amount) return;
       const rawVal = amount.value.trim();
       const val = parseLocaleFloat(amount.value);
-      const cur = currency && currency.value ? String(currency.value).toUpperCase() : (__WIN_DAVIPAY___SC.defaultCurrency || "COP");
+      const cur = currency && currency.value ? String(currency.value).toUpperCase() : (window.DAVIPAY_SC.defaultCurrency || "COP");
       const lim = getLimitsFor(cur);
 
       if (rawVal === "" || val === 0) {
@@ -269,7 +269,7 @@
     }
 
     if (amount) {
-      amount.dataset.lastCurrency = currency ? currency.value : (__WIN_DAVIPAY___SC.defaultCurrency || "COP");
+      amount.dataset.lastCurrency = currency ? currency.value : (window.DAVIPAY_SC.defaultCurrency || "COP");
 
       // UX: evita que las flechas (↑ ↓ / PgUp PgDn) incrementen/decrementen el número cuando el input está enfocado.
       // Esto quita el comportamiento típico de <input type="number"> que a veces cambia el monto sin querer.
@@ -360,8 +360,8 @@
       }
 
       const limits =
-        __WIN_DAVIPAY___SC && __WIN_DAVIPAY___SC.limits
-          ? __WIN_DAVIPAY___SC.limits
+        window.DAVIPAY_SC && window.DAVIPAY_SC.limits
+          ? window.DAVIPAY_SC.limits
           : { COP: { min: 5000, max: 5000000 }, USD: { min: 1, max: 999999 } };
 
       const cur = currency && currency.value ? String(currency.value).toUpperCase() : "COP";
@@ -381,11 +381,11 @@
         return;
       }
 
-      if (!__WIN_DAVIPAY___SC) {
+      if (!window.DAVIPAY_SC) {
         setMsg("Falta configuración DAVIPAY_SC. Revisa el shortcode.", "error");
         return;
       }
-      if (!__WIN_DAVIPAY___SC.publicKey) {
+      if (!window.DAVIPAY_SC.publicKey) {
         setMsg("Falta la Public Key. Configúrala en Ajustes del plugin.", "error");
         return;
       }
@@ -395,7 +395,7 @@
         fd.set("amount", parseLocaleFloat(amount.value));
       }
       fd.append("action", "davipay_create_session");
-      fd.append("nonce", __WIN_DAVIPAY___SC.nonce);
+      fd.append("nonce", window.DAVIPAY_SC.nonce);
       fd.append("page_title", document.title || "");
       fd.append("url_response", window.location.href);
 
@@ -403,7 +403,7 @@
       setMsg("Procesando...", "info");
 
       try {
-        const res = await fetch(__WIN_DAVIPAY___SC.ajaxUrl, { method: "POST", body: fd });
+        const res = await fetch(window.DAVIPAY_SC.ajaxUrl, { method: "POST", body: fd });
         const data = await res.json();
 
         if (!data || !data.success) {
@@ -423,16 +423,16 @@
         }
 
         const isMobile = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
-        const forcedMobile = !!__WIN_DAVIPAY___SC.mobileForceStandard;
-        const mode = forcedMobile && isMobile ? "standard" : (__WIN_DAVIPAY___SC.mode || "onpage");
+        const forcedMobile = !!window.DAVIPAY_SC.mobileForceStandard;
+        const mode = forcedMobile && isMobile ? "standard" : (window.DAVIPAY_SC.mode || "onpage");
 
-        const isTest = String(__WIN_DAVIPAY___SC.test) === "1";
+        const isTest = String(window.DAVIPAY_SC.test) === "1";
 
         console.log("DaviPay SC Config:", { sessionId, mode, test: isTest });
         console.log("sessionId type:", typeof sessionId, "value:", sessionId);
 
         // According to official DaviPay docs, configure() expects a plain object with sessionId, type, test
-        const checkout = __WIN_DAVIPAY__.checkout.configure({
+        const checkout = window.ePayco.checkout.configure({
           sessionId: sessionId,
           type: mode,
           test: isTest,

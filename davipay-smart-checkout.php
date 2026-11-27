@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
@@ -879,7 +879,7 @@ function davipay_scs_enqueue_front_assets()
   wp_enqueue_style('davipay-sc', plugins_url('assets/davipay-sc.css', __FILE__), [], DAVIPAY_SCS_VERSION);
 
   // DaviPay checkout library (load early for guest caches/optimizers)
-  wp_enqueue_script('davipay-checkout-v2', '__CHECKOUT_DAVIPAY__/checkout-v2.js', [], null, false);
+  wp_enqueue_script('davipay-checkout-v2', 'https://checkout.epayco.co/checkout-v2.js', [], null, false);
 
   // Our script (keeps a fallback loader, but prefers the enqueued library)
   wp_enqueue_script('davipay-sc', plugins_url('assets/davipay-sc.js', __FILE__), ['davipay-checkout-v2'], DAVIPAY_SCS_VERSION, true);
