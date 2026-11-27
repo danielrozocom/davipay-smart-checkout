@@ -1,32 +1,59 @@
 :root {
-  --davipay-primary: #f57f20; /* DaviPay Orange */
-  --davipay-secondary: #2b3990; /* DaviPay Blue */
-  --davipay-bg: #f8fafc;
+  --davipay-primary: #18181b; /* shadcn zinc-900 */
+  --davipay-secondary: #09090b; /* shadcn zinc-950 */
+  --davipay-bg: #fafafa;
   --davipay-card-bg: #ffffff;
-  --davipay-border: #e2e8f0;
-  --davipay-text: #334155;
-  --davipay-text-muted: #64748b;
-  --davipay-success-bg: #dcfce7;
-  --davipay-success-text: #166534;
-  --davipay-warn-bg: #fef9c3;
-  --davipay-warn-text: #854d0e;
+  --davipay-border: #e4e4e7;
+  --davipay-text: #09090b;
+  --davipay-text-muted: #71717a;
+  --davipay-success-bg: #ecfdf5;
+  --davipay-success-text: #065f46;
+  --davipay-warn-bg: #fffbeb;
+  --davipay-warn-text: #92400e;
+  --davipay-radius: 8px;
   --davipay-font: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 .davipay-sc-admin-wrap {
   font-family: var(--davipay-font);
   color: var(--davipay-text);
-  max-width: 900px;
-  margin: 20px 20px 0 0;
+  max-width: 960px;
+  margin: 24px 20px 0 0;
+}
+
+.davipay-sc-admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #09090b;
+  color: #fafafa;
+  padding: 18px 24px;
+  border-radius: var(--davipay-radius);
+  border: 1px solid #27272a;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.davipay-sc-admin-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.davipay-sc-admin-header-brand img {
+  height: 28px;
+  width: auto;
+  display: block;
 }
 
 .davipay-sc-admin-wrap h1 {
-  font-weight: 700;
-  color: var(--davipay-secondary);
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fafafa;
+  margin: 0;
+  padding: 0;
 }
 
 /* --- Cards Grid --- */
@@ -91,71 +118,131 @@
 /* --- Shortcode Box --- */
 code#davipay-sc-shortcode {
   display: block;
-  background: #1e293b;
-  color: #a5b4fc;
-  padding: 12px;
+  background: #09090b;
+  color: #e4e4e7;
+  padding: 10px 14px;
   border-radius: 6px;
-  font-family: 'Fira Code', monospace;
-  font-size: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
   margin: 10px 0;
   text-align: center;
-  border: 1px solid #334155;
+  border: 1px solid #27272a;
 }
 
-/* --- Buttons --- */
-.button.button-primary {
-  background: var(--davipay-secondary) !important;
-  border-color: var(--davipay-secondary) !important;
-  transition: all 0.2s;
+/* --- Buttons (shadcn/ui) --- */
+.davipay-sc-admin-wrap .button.button-primary {
+  background: #18181b !important;
+  border: 1px solid #18181b !important;
+  color: #fafafa !important;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
-.button.button-primary:hover {
-  background-color: #1e2a78 !important;
-  transform: translateY(-1px);
+.davipay-sc-admin-wrap .button.button-primary:hover {
+  background-color: #27272a !important;
+  border-color: #27272a !important;
 }
 
-/* --- Form Styles Rewrite --- */
-.davipay-sc-admin-wrap .form-table th {
+.davipay-sc-admin-wrap .button.button-secondary {
+  background: #ffffff !important;
+  border: 1px solid var(--davipay-border) !important;
+  color: var(--davipay-text) !important;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.davipay-sc-admin-wrap .button.button-secondary:hover {
+  background: #f4f4f5 !important;
+}
+
+/* --- Section Headings & Card Layout --- */
+.davipay-sc-admin-wrap form > h2 {
+  font-size: 15px;
   font-weight: 600;
-  color: var(--davipay-secondary);
-  padding: 24px 10px 24px 0;
-  width: 220px;
+  letter-spacing: -0.01em;
+  color: var(--davipay-text);
+  margin: 28px 0 12px;
+}
+
+.davipay-sc-admin-wrap .form-table {
+  background: var(--davipay-card-bg);
+  border: 1px solid var(--davipay-border);
+  border-radius: var(--davipay-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  margin-top: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.davipay-sc-admin-wrap .form-table tr:not(:last-child) th,
+.davipay-sc-admin-wrap .form-table tr:not(:last-child) td {
+  border-bottom: 1px solid var(--davipay-border);
+}
+
+.davipay-sc-admin-wrap .form-table th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--davipay-text);
+  padding: 18px 16px 18px 24px;
+  width: 240px;
+  vertical-align: top;
 }
 
 .davipay-sc-admin-wrap .form-table td {
-  padding: 24px 10px;
+  padding: 16px 24px 16px 12px;
+  font-size: 13px;
+  color: var(--davipay-text-muted);
 }
 
-/* Inputs */
+.davipay-sc-admin-wrap .form-table td .description {
+  font-size: 12px;
+  color: var(--davipay-text-muted);
+  margin-top: 6px;
+}
+
+/* Inputs (shadcn/ui) */
 .davipay-sc-admin-wrap input[type="text"],
 .davipay-sc-admin-wrap input[type="password"],
 .davipay-sc-admin-wrap input[type="number"],
 .davipay-sc-admin-wrap input[type="url"],
 .davipay-sc-admin-wrap select {
-  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  border: 1px solid var(--davipay-border);
   border-radius: 6px;
   padding: 0 12px;
-  height: 40px;
+  height: 36px;
+  font-size: 13px;
+  color: var(--davipay-text);
   line-height: normal;
-  box-shadow: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
 }
 
 .davipay-sc-admin-wrap input:focus,
 .davipay-sc-admin-wrap select:focus {
-  border-color: var(--davipay-secondary);
-  box-shadow: 0 0 0 1px var(--davipay-secondary);
+  outline: none;
+  border-color: var(--davipay-primary);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--davipay-primary);
 }
 
 /* Checkboxes & Radios */
 .davipay-sc-admin-wrap input[type="checkbox"],
 .davipay-sc-admin-wrap input[type="radio"] {
   border-radius: 4px;
-  border: 1px solid #cbd5e1;
-  width: 18px;
-  height: 18px;
+  border: 1px solid #d4d4d8;
+  width: 16px;
+  height: 16px;
 }
 
 .davipay-sc-admin-wrap input[type="radio"] {
@@ -163,8 +250,8 @@ code#davipay-sc-shortcode {
 }
 
 .davipay-sc-admin-wrap input:checked {
-  background-color: var(--davipay-secondary);
-  border-color: var(--davipay-secondary);
+  background-color: var(--davipay-primary);
+  border-color: var(--davipay-primary);
 }
 
 

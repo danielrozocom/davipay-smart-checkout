@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.3
+ * Version: 1.3.4
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.3');
+define('DAVIPAY_SCS_VERSION', '1.3.4');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -650,7 +650,13 @@ function davipay_scs_render_settings_page()
   if (!current_user_can('manage_options'))
     return; ?>
   <div class="wrap davipay-sc-admin-wrap">
-    <h1>DaviPay Smart Checkout</h1>
+    <div class="davipay-sc-admin-header">
+      <div class="davipay-sc-admin-header-brand">
+        <img src="https://www.davipay.com/wp-content/uploads/header/davipay-logo-fondo-negro.svg" alt="DaviPay" />
+        <h1>Smart Checkout</h1>
+      </div>
+      <span class="davipay-sc-pill">v<?php echo esc_html(DAVIPAY_SCS_VERSION); ?></span>
+    </div>
     <form method="post" action="options.php" style="margin-top:16px;">
       <?php
       settings_fields('davipay_scs_group');
@@ -1013,10 +1019,69 @@ add_shortcode('davipay_smart_checkout', function () {
 
         <button type="button" class="davipay-sc-btn"
           data-davipay-sc-pay="1"><?php echo esc_html($s['button_text']); ?></button>
+        <div class="davipay-sc-powered" style="margin-top:10px;text-align:center;">
+          <img src="https://www.davipay.com/wp-content/uploads/checkout-v3/boton-pagar-davipay-bajo.svg" alt="Pagar con DaviPay" style="max-width:180px;height:auto;display:inline-block;" />
+        </div>
         <div class="davipay-sc-msg" aria-live="polite"></div>
 
       </div>
     </form>
+  </div>
+  <?php
+  return ob_get_clean();
+});
+
+/**
+ * Response / Confirmation page widget shortcode: [davipay_response]
+ * Shares the same typography and front-end CSS variables as [davipay_smart_checkout].
+ */
+add_shortcode('davipay_response', function () {
+  davipay_scs_enqueue_front_assets();
+  $s = davipay_scs_get_settings();
+
+  $font_family = ($s['font_mode'] === 'google')
+    ? "'" . $s['google_font'] . "', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    : (!empty($s['custom_font_family']) ? $s['custom_font_family'] : "system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif");
+
+  $ref = isset($_GET['ref_payco']) ? sanitize_text_field(wp_unslash($_GET['ref_payco'])) : '';
+
+  ob_start();
+  ?>
+  <div class="davipay-sc-wrap" style="--davipay-font: <?php echo esc_attr($font_family); ?>; --davipay-primary: <?php echo esc_attr($s['primary_color']); ?>;">
+    <div class="davipay-sc-card" style="max-width:480px;margin:0 auto;padding:24px;border:1px solid #e4e4e7;border-radius:10px;background:#fff;font-family:var(--davipay-font);">
+      <?php if (!$ref): ?>
+        <p style="margin:0;color:#71717a;font-size:14px;">No se encontró referencia de pago (<code>ref_payco</code>) en la URL.</p>
+      <?php else:
+        $res = wp_remote_get('https://secure.epayco.co/validation/v1/reference/' . rawurlencode($ref), ['timeout' => 15]);
+        $data = [];
+        if (!is_wp_error($res) && wp_remote_retrieve_response_code($res) === 200) {
+          $json = json_decode(wp_remote_retrieve_body($res), true);
+          $data = $json['data'] ?? [];
+        }
+        $status = $data['x_response'] ?? 'Desconocido';
+        $code   = (int) ($data['x_cod_response'] ?? 0);
+        $badge_bg = $code === 1 ? '#ecfdf5' : ($code === 3 ? '#fffbeb' : '#fef2f2');
+        $badge_fg = $code === 1 ? '#065f46' : ($code === 3 ? '#92400e' : '#991b1b');
+      ?>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <strong style="font-size:16px;color:#09090b;">Resumen de tu pago</strong>
+          <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:<?php echo esc_attr($badge_bg); ?>;color:<?php echo esc_attr($badge_fg); ?>;">
+            <?php echo esc_html($status); ?>
+          </span>
+        </div>
+        <?php if (!empty($data)): ?>
+          <div style="font-size:13px;color:#3f3f46;line-height:1.7;">
+            <div><strong>Referencia:</strong> <?php echo esc_html($data['x_ref_payco'] ?? $ref); ?></div>
+            <div><strong>Monto:</strong> <?php echo esc_html(($data['x_amount'] ?? '') . ' ' . ($data['x_currency_code'] ?? '')); ?></div>
+            <div><strong>Descripción:</strong> <?php echo esc_html($data['x_description'] ?? ''); ?></div>
+            <div><strong>Método:</strong> <?php echo esc_html($data['x_franchise'] ?? 'DaviPay'); ?></div>
+            <div><strong>Fecha:</strong> <?php echo esc_html($data['x_transaction_date'] ?? ''); ?></div>
+          </div>
+        <?php else: ?>
+          <p style="margin:0;color:#71717a;font-size:13px;">No pudimos consultar el detalle de la referencia <code><?php echo esc_html($ref); ?></code> en este momento.</p>
+        <?php endif; ?>
+      <?php endif; ?>
+    </div>
   </div>
   <?php
   return ob_get_clean();
