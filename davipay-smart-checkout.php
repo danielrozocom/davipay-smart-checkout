@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.9
+ * Version: 1.3.10
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.9');
+define('DAVIPAY_SCS_VERSION', '1.3.10');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1095,8 +1095,8 @@ add_shortcode('davipay_smart_checkout', function () {
 
         <?php if (($s['button_style'] ?? 'simple') === 'davipay_svg'): ?>
           <button type="button" class="davipay-sc-btn davipay-sc-btn-svg" data-davipay-sc-pay="1"
-            style="background:transparent;border:0;padding:0;cursor:pointer;box-shadow:none;">
-            <img src="https://www.davipay.com/wp-content/uploads/checkout-v3/boton-pagar-davipay-bajo.svg" alt="<?php echo esc_attr($s['button_text']); ?>" style="max-width:220px;height:auto;display:block;" />
+            style="background:transparent !important;border:0 !important;padding:0 !important;cursor:pointer;box-shadow:none !important;border-radius:0 !important;width:auto !important;">
+            <img src="https://www.davipay.com/wp-content/uploads/checkout-v3/boton-pagar-davipay-bajo.svg" alt="<?php echo esc_attr($s['button_text']); ?>" style="width:260px;max-width:100%;height:auto;display:block;" />
           </button>
         <?php else: ?>
           <button type="button" class="davipay-sc-btn"
