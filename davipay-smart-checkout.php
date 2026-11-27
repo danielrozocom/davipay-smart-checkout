@@ -38,7 +38,7 @@ function davipay_scs_check_github_update($transient)
     ],
   ]);
 
-  if (is_wp_error($response))
+  if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200)
     return $transient;
 
   $tags = json_decode(wp_remote_retrieve_body($response), true);
@@ -49,6 +49,8 @@ function davipay_scs_check_github_update($transient)
   $latest_version = '0.0.0';
 
   foreach ($tags as $tag) {
+    if (!is_array($tag) || empty($tag['name']) || empty($tag['zipball_url']))
+      continue;
     $ver = ltrim($tag['name'], 'v');
     if (version_compare($ver, $latest_version, '>')) {
       $latest_version = $ver;
