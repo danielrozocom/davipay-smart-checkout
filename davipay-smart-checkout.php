@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.6
+ * Version: 1.3.7
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.6');
+define('DAVIPAY_SCS_VERSION', '1.3.7');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -131,9 +131,13 @@ function davipay_scs_fix_upgrade_folder($source, $remote_source, $upgrader, $hoo
   if (!isset($hook_extra['plugin']) || strpos($hook_extra['plugin'], 'davipay-smart-checkout') === false)
     return $source;
 
-  $correct_folder = trailingslashit(dirname($source)) . 'davipay-smart-checkout/';
+  $target_dir = dirname($hook_extra['plugin']);
+  if (empty($target_dir) || $target_dir === '.') {
+    $target_dir = 'davipay-smart-checkout';
+  }
+  $correct_folder = trailingslashit(dirname($source)) . trailingslashit($target_dir);
 
-  if (basename(untrailingslashit($source)) !== 'davipay-smart-checkout') {
+  if (basename(untrailingslashit($source)) !== $target_dir) {
     global $wp_filesystem;
     if ($wp_filesystem->move($source, $correct_folder)) {
       return $correct_folder;
@@ -799,14 +803,22 @@ function davipay_scs_field_button()
   $s = davipay_scs_get_settings(); ?>
   <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_text]"
     value="<?php echo esc_attr($s['button_text']); ?>" />
-  <div style="margin-top:12px;">
-    <label style="display:inline-flex;align-items:center;gap:6px;margin-right:16px;">
-      <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_style]" value="simple" <?php checked($s['button_style'], 'simple'); ?> />
-      <span>Botón simple (color y texto)</span>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px;max-width:520px;">
+    <label style="display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;cursor:pointer;">
+      <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#09090b;">
+        <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_style]" value="simple" <?php checked($s['button_style'], 'simple'); ?> />
+        Botón simple (color y texto)
+      </span>
+      <span style="display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:<?php echo esc_attr($s['primary_color']); ?>;">
+        <?php echo esc_html($s['button_text']); ?>
+      </span>
     </label>
-    <label style="display:inline-flex;align-items:center;gap:6px;">
-      <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_style]" value="davipay_svg" <?php checked($s['button_style'], 'davipay_svg'); ?> />
-      <span>Botón oficial DaviPay (SVG)</span>
+    <label style="display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;cursor:pointer;">
+      <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#09090b;">
+        <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_style]" value="davipay_svg" <?php checked($s['button_style'], 'davipay_svg'); ?> />
+        Botón oficial DaviPay (SVG)
+      </span>
+      <img src="https://www.davipay.com/wp-content/uploads/checkout-v3/boton-pagar-davipay-bajo.svg" alt="Vista previa DaviPay" style="max-width:170px;height:auto;display:block;" />
     </label>
   </div>
 <?php }
