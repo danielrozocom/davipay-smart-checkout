@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.7
+ * Version: 1.3.9
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.7');
+define('DAVIPAY_SCS_VERSION', '1.3.9');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -837,10 +837,17 @@ function davipay_scs_field_show_currency_selector()
 
 function davipay_scs_field_primary()
 {
-  $s = davipay_scs_get_settings(); ?>
-  <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[primary_color]"
-    value="<?php echo esc_attr($s['primary_color']); ?>" placeholder="#0d6efd" />
-  <p class="description">Formato: #RRGGBB (ej: #35528C)</p>
+  $s = davipay_scs_get_settings();
+  $color = esc_attr($s['primary_color']); ?>
+  <div style="display:flex;align-items:center;gap:10px;max-width:420px;">
+    <input type="color" value="<?php echo $color; ?>" aria-label="Selector de color"
+      style="width:40px;height:36px;padding:2px;border:1px solid #e4e4e7;border-radius:6px;background:#fff;cursor:pointer;"
+      oninput="this.nextElementSibling.value=this.value;" />
+    <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[primary_color]"
+      value="<?php echo $color; ?>" placeholder="#0d6efd"
+      oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value))this.previousElementSibling.value=this.value;" />
+  </div>
+  <p class="description">Formato: <code>#RRGGBB</code> (ej: <code>#35528C</code>). Puedes elegirlo visualmente o escribir el código.</p>
 <?php }
 
 function davipay_scs_field_font_mode()
@@ -1010,13 +1017,17 @@ function davipay_scs_field_payment_name()
 
 function davipay_scs_field_payment_description()
 {
-  $s = davipay_scs_get_settings(); ?>
+  $s = davipay_scs_get_settings();
+  $preview = davipay_scs_render_payment_description($s, '50000', $s['default_currency'] ?? 'COP', 'Pagos'); ?>
   <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[payment_description]"
     value="<?php echo esc_attr($s['payment_description'] ?? 'Pago en {site_name}'); ?>" />
   <p class="description">
     Se envía a DaviPay como <code>description</code>. Variables: <code>{site_name}</code>, <code>{amount}</code>,
     <code>{currency}</code>, <code>{date}</code>, <code>{page_title}</code>.
   </p>
+  <div style="margin-top:8px;padding:8px 12px;border:1px solid #e4e4e7;border-radius:6px;background:#fafafa;font-size:12px;color:#52525b;max-width:420px;">
+    <strong style="color:#09090b;">Vista previa:</strong> <?php echo esc_html($preview); ?>
+  </div>
 <?php }
 
 function davipay_scs_field_url_response()
