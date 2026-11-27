@@ -34,14 +34,13 @@ function davipay_scs_check_github_update($transient)
     return $transient;
 
   $plugin_slug = plugin_basename(__FILE__);
-  $tags = get_transient('davipay_scs_github_tags');
+  $remote_info = get_transient('davipay_scs_github_main_info');
 
-  if ($tags === false) {
-    $api_url  = 'https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/tags';
-    $response = wp_remote_get($api_url, [
+  if ($remote_info === false) {
+    $raw_url  = 'https://raw.githubusercontent.com/' . DAVIPAY_SCS_GITHUB_REPO . '/main/davipay-smart-checkout.php';
+    $response = wp_remote_get($raw_url, [
       'timeout' => 10,
       'headers' => [
-        'Accept'     => 'application/vnd.github+json',
         'User-Agent' => 'WordPress/' . get_bloginfo('version') . '; ' . home_url(),
       ],
     ]);
@@ -49,27 +48,40 @@ function davipay_scs_check_github_update($transient)
     if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200)
       return $transient;
 
-    $tags = json_decode(wp_remote_retrieve_body($response), true);
-    if (empty($tags) || !is_array($tags))
+    $body = wp_remote_retrieve_body($response);
+    if (!preg_match('/^\s*\*\s*Version:\s*([^\r\n]+)/m', $body, $m))
       return $transient;
 
-    set_transient('davipay_scs_github_tags', $tags, 6 * HOUR_IN_SECONDS);
-  }
+    $remote_info = [
+      'version' => trim($m[1]),
+      'sha'     => '',
+      'package' => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/archive/refs/heads/main.zip',
+    ];
 
-  $latest_tag = null;
-  $latest_version = '0.0.0';
-
-  foreach ($tags as $tag) {
-    if (!is_array($tag) || empty($tag['name']) || empty($tag['zipball_url']))
-      continue;
-    $ver = ltrim($tag['name'], 'v');
-    if (version_compare($ver, $latest_version, '>')) {
-      $latest_version = $ver;
-      $latest_tag = $tag;
+    $commit_res = wp_remote_get('https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/commits/main', [
+      'timeout' => 10,
+      'headers' => [
+        'Accept'     => 'application/vnd.github+json',
+        'User-Agent' => 'WordPress/' . get_bloginfo('version') . '; ' . home_url(),
+      ],
+    ]);
+    if (!is_wp_error($commit_res) && wp_remote_retrieve_response_code($commit_res) === 200) {
+      $commit_json = json_decode(wp_remote_retrieve_body($commit_res), true);
+      if (!empty($commit_json['sha'])) {
+        $remote_info['sha'] = substr($commit_json['sha'], 0, 7);
+      }
     }
+
+    set_transient('davipay_scs_github_main_info', $remote_info, 6 * HOUR_IN_SECONDS);
   }
 
-  if (!$latest_tag || !version_compare($latest_version, DAVIPAY_SCS_VERSION, '>')) {
+  $latest_version = $remote_info['version'] ?? '0.0.0';
+  $remote_sha     = $remote_info['sha'] ?? '';
+  $installed_sha  = get_option('davipay_scs_installed_sha', '');
+  $has_new_ver    = version_compare($latest_version, DAVIPAY_SCS_VERSION, '>');
+  $has_new_commit = $remote_sha !== '' && $remote_sha !== $installed_sha;
+
+  if (!$has_new_ver && !$has_new_commit) {
     $transient->no_update[$plugin_slug] = (object) [
       'id'          => $plugin_slug,
       'slug'        => 'davipay-smart-checkout',
@@ -81,12 +93,14 @@ function davipay_scs_check_github_update($transient)
     return $transient;
   }
 
+  $display_version = $has_new_ver ? $latest_version : (DAVIPAY_SCS_VERSION . '+' . $remote_sha);
+
   $transient->response[$plugin_slug] = (object) [
     'slug'        => 'davipay-smart-checkout',
     'plugin'      => $plugin_slug,
-    'new_version' => $latest_version,
+    'new_version' => $display_version,
     'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO,
-    'package'     => $latest_tag['zipball_url'],
+    'package'     => $remote_info['package'],
     'icons'       => [],
     'banners'     => [],
     'requires'    => '5.8',
@@ -96,6 +110,15 @@ function davipay_scs_check_github_update($transient)
 
   return $transient;
 }
+
+add_action('upgrader_process_complete', function ($upgrader, $options) {
+  if (($options['action'] ?? '') !== 'update' || ($options['type'] ?? '') !== 'plugin')
+    return;
+  $remote_info = get_transient('davipay_scs_github_main_info');
+  if (!empty($remote_info['sha'])) {
+    update_option('davipay_scs_installed_sha', $remote_info['sha'], false);
+  }
+}, 10, 2);
 
 /**
  * Fix folder name after upgrade.
@@ -148,6 +171,7 @@ function davipay_scs_handle_manual_update_check()
 
   check_admin_referer('davipay_scs_check_update_nonce');
 
+  delete_transient('davipay_scs_github_main_info');
   delete_transient('davipay_scs_github_tags');
   delete_site_transient('update_plugins');
   wp_update_plugins();
