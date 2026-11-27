@@ -34,22 +34,27 @@ function davipay_scs_check_github_update($transient)
     return $transient;
 
   $plugin_slug = plugin_basename(__FILE__);
-  $api_url     = 'https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/tags';
+  $tags = get_transient('davipay_scs_github_tags');
 
-  $response = wp_remote_get($api_url, [
-    'timeout' => 10,
-    'headers' => [
-      'Accept'     => 'application/vnd.github+json',
-      'User-Agent' => 'WordPress/' . get_bloginfo('version') . '; ' . home_url(),
-    ],
-  ]);
+  if ($tags === false) {
+    $api_url  = 'https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/tags';
+    $response = wp_remote_get($api_url, [
+      'timeout' => 10,
+      'headers' => [
+        'Accept'     => 'application/vnd.github+json',
+        'User-Agent' => 'WordPress/' . get_bloginfo('version') . '; ' . home_url(),
+      ],
+    ]);
 
-  if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200)
-    return $transient;
+    if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200)
+      return $transient;
 
-  $tags = json_decode(wp_remote_retrieve_body($response), true);
-  if (empty($tags) || !is_array($tags))
-    return $transient;
+    $tags = json_decode(wp_remote_retrieve_body($response), true);
+    if (empty($tags) || !is_array($tags))
+      return $transient;
+
+    set_transient('davipay_scs_github_tags', $tags, 6 * HOUR_IN_SECONDS);
+  }
 
   $latest_tag = null;
   $latest_version = '0.0.0';
@@ -143,6 +148,7 @@ function davipay_scs_handle_manual_update_check()
 
   check_admin_referer('davipay_scs_check_update_nonce');
 
+  delete_transient('davipay_scs_github_tags');
   delete_site_transient('update_plugins');
   wp_update_plugins();
 
