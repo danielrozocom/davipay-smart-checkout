@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.4
+ * Version: 1.3.6
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.4');
+define('DAVIPAY_SCS_VERSION', '1.3.6');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -405,6 +405,7 @@ function davipay_scs_defaults()
     'mode' => 'onpage',          // desktop: onpage | standard
     'test' => 1,                 // 1 | 0
     'button_text' => 'Pagar con DaviPay',
+    'button_style' => 'simple',
 
     // Pago (payload a DaviPay)
     'payment_name' => 'Pago en WordPress',
@@ -551,15 +552,32 @@ add_action('admin_init', function () {
           </button>
         </div>
       </div>
+
+      <!-- Response Shortcode Card -->
+      <div class="davipay-sc-card">
+        <h2>
+          <span class="dashicons dashicons-yes-alt"></span> Página de Respuesta
+        </h2>
+        <p>Pega este shortcode en tu página de confirmación para mostrar el resumen del pago:</p>
+
+        <code id="davipay-sc-shortcode-response" style="display:block;background:#09090b;color:#e4e4e7;padding:10px 14px;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:13px;margin:10px 0;text-align:center;border:1px solid #27272a;">[davipay_response]</code>
+
+        <div style="text-align:center; margin-top:15px;">
+          <button type="button" class="button button-secondary" onclick="navigator.clipboard.writeText('[davipay_response]');this.textContent='¡Copiado!';setTimeout(()=>this.textContent='Copiar al portapapeles',1500);">
+            <span class="dashicons dashicons-admin-page" style="line-height:1.3;"></span> Copiar al portapapeles
+          </button>
+        </div>
+      </div>
     </div>
 
     <div
-      style="background:#fff; padding:20px; border-radius:8px; border-left:4px solid var(--davipay-secondary); box-shadow:0 1px 3px rgba(0,0,0,0.05); margin-bottom:30px;">
-      <h3 style="margin:0 0 10px; font-size:16px;">🚀 Primeros pasos</h3>
-      <ol style="margin:0 0 0 20px; color:#475569;">
+      style="background:#fff; padding:20px 24px; border-radius:8px; border:1px solid #e4e4e7; border-left:4px solid #18181b; box-shadow:0 1px 2px rgba(0,0,0,0.03); margin-bottom:24px;">
+      <h3 style="margin:0 0 10px; font-size:15px; font-weight:600;">Primeros pasos</h3>
+      <ol style="margin:0 0 0 20px; color:#52525b; font-size:13px; line-height:1.7;">
         <li>Configura tus <strong>Credenciales</strong> (Public & Private Key) abajo.</li>
-        <li>Define si estás en <strong>Pruebas</strong> o Producción.</li>
-        <li>Pega el shortcode en tu página de ventas.</li>
+        <li>Define si estás en <strong>Pruebas</strong> o <strong>Producción</strong>.</li>
+        <li>Pega <code>[davipay_smart_checkout]</code> en tu página de pagos.</li>
+        <li>Pega <code>[davipay_response]</code> en tu página de confirmación y pon su URL en <strong>URL de respuesta</strong>.</li>
       </ol>
     </div>
     <?php
@@ -609,6 +627,7 @@ function davipay_scs_sanitize_settings($input)
     $out['test'] = $d['test'];
   }
   $out['button_text'] = isset($input['button_text']) ? sanitize_text_field($input['button_text']) : $d['button_text'];
+  $out['button_style'] = (isset($input['button_style']) && in_array($input['button_style'], ['simple', 'davipay_svg'], true)) ? $input['button_style'] : $d['button_style'];
 
   $out['payment_name'] = isset($input['payment_name']) ? sanitize_text_field($input['payment_name']) : $d['payment_name'];
   $out['payment_description'] = isset($input['payment_description']) ? sanitize_text_field($input['payment_description']) : $d['payment_description'];
@@ -780,6 +799,16 @@ function davipay_scs_field_button()
   $s = davipay_scs_get_settings(); ?>
   <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_text]"
     value="<?php echo esc_attr($s['button_text']); ?>" />
+  <div style="margin-top:12px;">
+    <label style="display:inline-flex;align-items:center;gap:6px;margin-right:16px;">
+      <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_style]" value="simple" <?php checked($s['button_style'], 'simple'); ?> />
+      <span>Botón simple (color y texto)</span>
+    </label>
+    <label style="display:inline-flex;align-items:center;gap:6px;">
+      <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_style]" value="davipay_svg" <?php checked($s['button_style'], 'davipay_svg'); ?> />
+      <span>Botón oficial DaviPay (SVG)</span>
+    </label>
+  </div>
 <?php }
 
 
@@ -1041,11 +1070,15 @@ add_shortcode('davipay_smart_checkout', function () {
           <input type="hidden" name="currency" value="<?php echo esc_attr($s['default_currency']); ?>">
         <?php endif; ?>
 
-        <button type="button" class="davipay-sc-btn"
-          data-davipay-sc-pay="1"><?php echo esc_html($s['button_text']); ?></button>
-        <div class="davipay-sc-powered" style="margin-top:10px;text-align:center;">
-          <img src="https://www.davipay.com/wp-content/uploads/checkout-v3/boton-pagar-davipay-bajo.svg" alt="Pagar con DaviPay" style="max-width:180px;height:auto;display:inline-block;" />
-        </div>
+        <?php if (($s['button_style'] ?? 'simple') === 'davipay_svg'): ?>
+          <button type="button" class="davipay-sc-btn davipay-sc-btn-svg" data-davipay-sc-pay="1"
+            style="background:transparent;border:0;padding:0;cursor:pointer;box-shadow:none;">
+            <img src="https://www.davipay.com/wp-content/uploads/checkout-v3/boton-pagar-davipay-bajo.svg" alt="<?php echo esc_attr($s['button_text']); ?>" style="max-width:220px;height:auto;display:block;" />
+          </button>
+        <?php else: ?>
+          <button type="button" class="davipay-sc-btn"
+            data-davipay-sc-pay="1"><?php echo esc_html($s['button_text']); ?></button>
+        <?php endif; ?>
         <div class="davipay-sc-msg" aria-live="polite"></div>
 
       </div>
