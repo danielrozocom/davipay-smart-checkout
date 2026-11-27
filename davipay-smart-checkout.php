@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.12
+ * Version: 1.3.14
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.12');
+define('DAVIPAY_SCS_VERSION', '1.3.14');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -805,14 +805,15 @@ function davipay_scs_field_button()
 {
   $s = davipay_scs_get_settings(); ?>
   <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_text]"
-    value="<?php echo esc_attr($s['button_text']); ?>" />
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px;max-width:520px;">
+    value="<?php echo esc_attr($s['button_text']); ?>"
+    oninput="var p=document.getElementById('davipay-sc-btn-preview');if(p)p.textContent=this.value||'Pagar con DaviPay';" />
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px;max-width:640px;">
     <label style="display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;cursor:pointer;">
       <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#09090b;">
         <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_style]" value="simple" <?php checked($s['button_style'], 'simple'); ?> />
         Botón simple (color y texto)
       </span>
-      <span style="display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:<?php echo esc_attr($s['primary_color']); ?>;">
+      <span id="davipay-sc-btn-preview" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:<?php echo esc_attr($s['primary_color']); ?>;">
         <?php echo esc_html($s['button_text']); ?>
       </span>
     </label>
@@ -845,10 +846,10 @@ function davipay_scs_field_primary()
   <div style="display:flex;align-items:center;gap:10px;max-width:420px;">
     <input type="color" value="<?php echo $color; ?>" aria-label="Selector de color"
       style="width:40px;height:36px;padding:2px;border:1px solid #e4e4e7;border-radius:6px;background:#fff;cursor:pointer;"
-      oninput="this.nextElementSibling.value=this.value;" />
+      oninput="this.nextElementSibling.value=this.value;var p=document.getElementById('davipay-sc-btn-preview');if(p)p.style.background=this.value;" />
     <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[primary_color]"
       value="<?php echo $color; ?>" placeholder="#0d6efd"
-      oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value))this.previousElementSibling.value=this.value;" />
+      oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value)){this.previousElementSibling.value=this.value;var p=document.getElementById('davipay-sc-btn-preview');if(p)p.style.background=this.value;}" />
   </div>
   <p class="description">Formato: <code>#RRGGBB</code> (ej: <code>#35528C</code>). Puedes elegirlo visualmente o escribir el código.</p>
 <?php }
@@ -1157,7 +1158,7 @@ add_shortcode('davipay_response', function () {
             <?php echo $status_icon . esc_html($status); ?>
           </span>
         </div>
-        <?php if (!empty($data)):
+        <?php if (!empty($data['x_ref_payco']) || !empty($data['x_cod_response'])):
           $rows = [
             ['Referencia', $data['x_ref_payco'] ?? $ref, '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>'],
             ['Monto', trim(($data['x_amount'] ?? '') . ' ' . ($data['x_currency_code'] ?? '')), '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>'],
