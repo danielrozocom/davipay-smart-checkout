@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.34
+ * Version: 1.3.35
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.34');
+define('DAVIPAY_SCS_VERSION', '1.3.35');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1141,6 +1141,10 @@ add_action('init', function () {
   $path = $url ? trim((string) wp_parse_url($url, PHP_URL_PATH), '/') : 'resultado-transaccion';
   if ($path !== '') {
     add_rewrite_rule('^' . preg_quote($path, '/') . '/([^/]+)/?$', 'index.php?pagename=' . $path . '&ref_payco=$matches[1]', 'top');
+    if (get_option('davipay_scs_rewrite_ver') !== DAVIPAY_SCS_VERSION) {
+      flush_rewrite_rules(false);
+      update_option('davipay_scs_rewrite_ver', DAVIPAY_SCS_VERSION, false);
+    }
   }
 });
 
@@ -1263,6 +1267,10 @@ add_action('init', function () {
   $path = $url ? trim((string) wp_parse_url($url, PHP_URL_PATH), '/') : 'resultado-transaccion';
   if ($path !== '') {
     add_rewrite_rule('^' . preg_quote($path, '/') . '/([^/]+)/?$', 'index.php?pagename=' . $path . '&ref_payco=$matches[1]', 'top');
+    if (get_option('davipay_scs_rewrite_ver') !== DAVIPAY_SCS_VERSION) {
+      flush_rewrite_rules(false);
+      update_option('davipay_scs_rewrite_ver', DAVIPAY_SCS_VERSION, false);
+    }
   }
 });
 
