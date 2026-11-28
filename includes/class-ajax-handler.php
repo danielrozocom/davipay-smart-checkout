@@ -22,6 +22,16 @@ class Davipay_SCS_Ajax_Handler
     add_action('wp_ajax_nopriv_davipay_create_session', [$this, 'create_session']);
     add_action('wp_ajax_davipay_create_session', [$this, 'create_session']);
     add_action('wp_ajax_davipay_refresh_trm', [$this, 'refresh_trm']);
+    add_action('rest_api_init', [$this, 'register_rest_routes']);
+  }
+
+  public function register_rest_routes()
+  {
+    register_rest_route('davipay/v1', '/session', [
+      'methods'             => 'POST',
+      'callback'            => [$this, 'create_session'],
+      'permission_callback' => '__return_true',
+    ]);
   }
 
   public function create_session()

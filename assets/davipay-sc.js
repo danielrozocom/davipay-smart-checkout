@@ -404,7 +404,8 @@
       setMsg("Procesando...", "info");
 
       try {
-        const res = await fetch(window.DAVIPAY_SC.ajaxUrl, { method: "POST", body: fd });
+        const endpoint = window.DAVIPAY_SC.restUrl || window.DAVIPAY_SC.ajaxUrl;
+        const res = await fetch(endpoint, { method: "POST", body: fd });
         const data = await res.json();
 
         if (!data || !data.success) {
