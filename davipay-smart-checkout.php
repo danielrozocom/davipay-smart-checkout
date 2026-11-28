@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.24
+ * Version: 1.3.25
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.24');
+define('DAVIPAY_SCS_VERSION', '1.3.25');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -37,11 +37,10 @@ function davipay_scs_check_github_update($transient)
   $remote_info = get_transient('davipay_scs_github_main_info');
 
   if ($remote_info === false) {
-    $api_url  = 'https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/releases/latest';
-    $response = wp_remote_get($api_url, [
+    $raw_url  = 'https://raw.githubusercontent.com/' . DAVIPAY_SCS_GITHUB_REPO . '/main/davipay-smart-checkout.php';
+    $response = wp_remote_get($raw_url, [
       'timeout' => 10,
       'headers' => [
-        'Accept'     => 'application/vnd.github+json',
         'User-Agent' => 'WordPress/' . get_bloginfo('version') . '; ' . home_url(),
       ],
     ]);
@@ -49,31 +48,26 @@ function davipay_scs_check_github_update($transient)
     if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200)
       return $transient;
 
-    $release = json_decode(wp_remote_retrieve_body($response), true);
-    if (empty($release) || !is_array($release) || empty($release['tag_name']))
+    $body = wp_remote_retrieve_body($response);
+    if (!preg_match('/^\s*\*\s*Version:\s*([^\r\n]+)/m', $body, $m))
       return $transient;
 
-    $package = $release['zipball_url'] ?? '';
-    if (!empty($release['assets'][0]['browser_download_url'])) {
-      $package = $release['assets'][0]['browser_download_url'];
-    }
-
     $remote_info = [
-      'version' => ltrim((string) $release['tag_name'], 'v'),
-      'package' => $package,
+      'version' => trim($m[1]),
+      'package' => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/archive/refs/heads/main.zip',
     ];
     set_transient('davipay_scs_github_main_info', $remote_info, 6 * HOUR_IN_SECONDS);
   }
 
   $latest_version = $remote_info['version'] ?? '0.0.0';
 
-  if (!version_compare($latest_version, DAVIPAY_SCS_VERSION, '>') || empty($remote_info['package'])) {
+  if (!version_compare($latest_version, DAVIPAY_SCS_VERSION, '>')) {
     $transient->no_update[$plugin_slug] = (object) [
       'id'          => $plugin_slug,
       'slug'        => 'davipay-smart-checkout',
       'plugin'      => $plugin_slug,
       'new_version' => DAVIPAY_SCS_VERSION,
-      'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/releases/latest',
+      'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/releases',
       'package'     => '',
     ];
     return $transient;
@@ -83,7 +77,7 @@ function davipay_scs_check_github_update($transient)
     'slug'        => 'davipay-smart-checkout',
     'plugin'      => $plugin_slug,
     'new_version' => $latest_version,
-    'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/releases/latest',
+    'url'         => 'https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/releases',
     'package'     => $remote_info['package'],
     'icons'       => [],
     'banners'     => [],
