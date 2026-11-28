@@ -158,6 +158,7 @@
           rangeHint.textContent = `Monto válido: ${fmt(val, cur)}`;
         }
         if (btn) btn.classList.remove("is-disabled");
+        setMsg("", "");
       }
     }
 
@@ -354,7 +355,7 @@
 
       const value = amount ? parseLocaleFloat(amount.value) : 0;
       if (!value || value <= 0) {
-        setMsg("Pon un monto válido 👀", "error");
+        setMsg("Ingresa un monto válido.", "error");
         amount && amount.focus();
         return;
       }
