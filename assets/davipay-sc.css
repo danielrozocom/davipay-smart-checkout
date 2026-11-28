@@ -102,6 +102,7 @@ select.davipay-sc-control{
 .davipay-sc-btn:hover{ filter: brightness(.98) !important; }
 .davipay-sc-btn:active{ transform: translateY(1px) !important; }
 .davipay-sc-btn[disabled]{ opacity: .7 !important; cursor: not-allowed !important; }
+.davipay-sc-btn.davipay-sc-btn-svg[disabled]{ opacity: .4 !important; filter: grayscale(100%) !important; cursor: not-allowed !important; }
 
 /* Messages bigger + clear */
 .davipay-sc-msg{

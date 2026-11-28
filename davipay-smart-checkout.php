@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.25
+ * Version: 1.3.28
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.25');
+define('DAVIPAY_SCS_VERSION', '1.3.28');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -693,33 +693,11 @@ function davipay_scs_render_settings_page()
       submit_button('Guardar cambios');
       ?>
     </form>
-    <?php
-    $s_prev = davipay_scs_get_settings();
-    $img_opts = davipay_scs_button_image_options();
-    $cur_style = $s_prev['button_style'] ?? 'simple';
-    ?>
-    <div class="davipay-sc-card" style="margin-top:24px;max-width:460px;">
+    <div class="davipay-sc-card" style="margin-top:24px;max-width:540px;">
       <h2 style="margin-top:0;">Vista previa del formulario de pago</h2>
-      <div style="display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;">
-        <div>
-          <label style="display:block;font-size:12px;font-weight:500;color:#71717a;margin-bottom:4px;">Monto a pagar</label>
-          <input type="text" value="50.000" disabled style="background:#fff;max-width:100%;" />
-        </div>
-        <?php if ((int) $s_prev['show_currency_selector'] === 1): ?>
-          <div>
-            <label style="display:block;font-size:12px;font-weight:500;color:#71717a;margin-bottom:4px;">Divisa</label>
-            <select disabled style="background:#fff;max-width:100%;"><option><?php echo esc_html($s_prev['default_currency']); ?></option></select>
-          </div>
-        <?php endif; ?>
-        <div style="margin-top:4px;">
-          <?php if ($cur_style !== 'simple' && isset($img_opts[$cur_style])): ?>
-            <img src="<?php echo esc_url($img_opts[$cur_style]); ?>" alt="Vista previa" style="max-width:240px;height:auto;display:block;" />
-          <?php else: ?>
-            <span style="display:inline-flex;align-items:center;justify-content:center;padding:10px 22px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;background:<?php echo esc_attr($s_prev['primary_color']); ?>;">
-              <?php echo esc_html($s_prev['button_text']); ?>
-            </span>
-          <?php endif; ?>
-        </div>
+      <p style="margin:0 0 14px;font-size:12px;color:#71717a;">Así se ve exactamente el shortcode <code>[davipay_smart_checkout]</code> en tu sitio.</p>
+      <div style="padding:16px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;">
+        <?php echo do_shortcode('[davipay_smart_checkout]'); ?>
       </div>
     </div>
   </div>
@@ -813,12 +791,6 @@ function davipay_scs_button_image_options()
 {
   return [
     'davipay_svg' => 'https://www.davipay.com/wp-content/uploads/checkout-v3/boton-pagar-davipay-bajo.svg',
-    'btn3'        => 'https://multimedia.epayco.co/dashboard/btns/btn3.png',
-    'btn11'       => 'https://multimedia.epayco.co/dashboard/btns/btn11.png',
-    'btn7'        => 'https://multimedia.epayco.co/dashboard/btns/btn7.png',
-    'btn5'        => 'https://multimedia.epayco.co/dashboard/btns/btn5.png',
-    'btn1'        => 'https://multimedia.epayco.co/dashboard/btns/btn1.png',
-    'btn9'        => 'https://multimedia.epayco.co/dashboard/btns/btn9.png',
   ];
 }
 
