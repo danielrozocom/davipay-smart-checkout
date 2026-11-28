@@ -157,7 +157,7 @@
           rangeHint.classList.add("is-valid");
           rangeHint.textContent = `Monto válido: ${fmt(val, cur)}`;
         }
-        if (btn) btn.disabled = false;
+        if (btn) btn.classList.remove("is-disabled");
       }
     }
 
