@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.32
+ * Version: 1.3.34
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.32');
+define('DAVIPAY_SCS_VERSION', '1.3.34');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1129,6 +1129,34 @@ add_shortcode('davipay_smart_checkout', function () {
   return ob_get_clean();
 });
 
+/** Clean URL support for response page: /<slug>/<ref_payco> */
+add_filter('query_vars', function ($vars) {
+  $vars[] = 'ref_payco';
+  return $vars;
+});
+
+add_action('init', function () {
+  $s = davipay_scs_get_settings();
+  $url = trim((string) ($s['url_response'] ?? ''));
+  $path = $url ? trim((string) wp_parse_url($url, PHP_URL_PATH), '/') : 'resultado-transaccion';
+  if ($path !== '') {
+    add_rewrite_rule('^' . preg_quote($path, '/') . '/([^/]+)/?$', 'index.php?pagename=' . $path . '&ref_payco=$matches[1]', 'top');
+  }
+});
+
+add_action('template_redirect', function () {
+  if (isset($_GET['ref_payco']) && $_GET['ref_payco'] !== '') {
+    $s = davipay_scs_get_settings();
+    $url = trim((string) ($s['url_response'] ?? ''));
+    $path = $url ? trim((string) wp_parse_url($url, PHP_URL_PATH), '/') : 'resultado-transaccion';
+    if ($path !== '' && is_page($path)) {
+      $ref = sanitize_text_field(wp_unslash($_GET['ref_payco']));
+      wp_safe_redirect(home_url('/' . $path . '/' . rawurlencode($ref) . '/'));
+      exit;
+    }
+  }
+});
+
 /**
  * Response / Confirmation page widget shortcode: [davipay_response]
  * Shares the same typography and front-end CSS variables as [davipay_smart_checkout].
@@ -1141,12 +1169,12 @@ add_shortcode('davipay_response', function () {
     ? "'" . $s['google_font'] . "', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     : (!empty($s['custom_font_family']) ? $s['custom_font_family'] : "system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif");
 
-  $ref = isset($_GET['ref_payco']) ? sanitize_text_field(wp_unslash($_GET['ref_payco'])) : '';
+  $ref = isset($_GET['ref_payco']) ? sanitize_text_field(wp_unslash($_GET['ref_payco'])) : sanitize_text_field((string) get_query_var('ref_payco', ''));
 
   ob_start();
   ?>
   <div class="davipay-sc-wrap" style="--davipay-font: <?php echo esc_attr($font_family); ?>; --davipay-primary: <?php echo esc_attr($s['primary_color']); ?>;">
-    <div class="davipay-sc-card" style="max-width:520px;margin:0 auto;padding:28px;border:1px solid #e4e4e7;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.04);font-family:var(--davipay-font);">
+    <div class="davipay-sc-card" style="max-width:640px;width:100%;box-sizing:border-box;margin:0 auto;padding:28px;border:1px solid #e4e4e7;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.04);font-family:var(--davipay-font);">
       <?php if (!$ref): ?>
         <p style="margin:0;color:#71717a;font-size:14px;text-align:center;">No se encontró referencia de pago (<code>ref_payco</code>) en la URL.</p>
       <?php else:
@@ -1192,7 +1220,11 @@ add_shortcode('davipay_response', function () {
             ['Monto', $amt, '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>'],
           ];
           if (!empty($data['x_response_reason_text'])) {
-            $rows[] = ['Motivo', $data['x_response_reason_text'], '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'];
+            $reason = trim((string) $data['x_response_reason_text']);
+            if (function_exists('mb_substr') && function_exists('mb_strtolower') && function_exists('mb_strtoupper')) {
+              $reason = mb_strtoupper(mb_substr($reason, 0, 1, 'UTF-8'), 'UTF-8') . mb_strtolower(mb_substr($reason, 1, null, 'UTF-8'), 'UTF-8');
+            }
+            $rows[] = ['Detalle', $reason, '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'];
           }
           $rows[] = ['Referencia', $data['x_ref_payco'] ?? $ref, '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>'];
           $rows[] = ['Descripción', $data['x_description'] ?? '', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>'];
@@ -1217,6 +1249,34 @@ add_shortcode('davipay_response', function () {
   </div>
   <?php
   return ob_get_clean();
+});
+
+/** Clean URL support for response page: /<slug>/<ref_payco> */
+add_filter('query_vars', function ($vars) {
+  $vars[] = 'ref_payco';
+  return $vars;
+});
+
+add_action('init', function () {
+  $s = davipay_scs_get_settings();
+  $url = trim((string) ($s['url_response'] ?? ''));
+  $path = $url ? trim((string) wp_parse_url($url, PHP_URL_PATH), '/') : 'resultado-transaccion';
+  if ($path !== '') {
+    add_rewrite_rule('^' . preg_quote($path, '/') . '/([^/]+)/?$', 'index.php?pagename=' . $path . '&ref_payco=$matches[1]', 'top');
+  }
+});
+
+add_action('template_redirect', function () {
+  if (isset($_GET['ref_payco']) && $_GET['ref_payco'] !== '') {
+    $s = davipay_scs_get_settings();
+    $url = trim((string) ($s['url_response'] ?? ''));
+    $path = $url ? trim((string) wp_parse_url($url, PHP_URL_PATH), '/') : 'resultado-transaccion';
+    if ($path !== '' && is_page($path)) {
+      $ref = sanitize_text_field(wp_unslash($_GET['ref_payco']));
+      wp_safe_redirect(home_url('/' . $path . '/' . rawurlencode($ref) . '/'));
+      exit;
+    }
+  }
 });
 
 

@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
 
   // Global UX guards (delegated):
   // - Prevent arrow keys / PgUp PgDn from changing numeric-like inputs for "amount"
@@ -132,7 +132,7 @@
           rangeHint.classList.remove("is-invalid", "is-valid");
           rangeHint.textContent = `Rango permitido: ${fmt(lim.min, cur)} - ${fmt(lim.max, cur)}`;
         }
-        if (btn) btn.disabled = true;
+        if (btn) btn.classList.add("is-disabled");
         return;
       }
 
@@ -148,7 +148,7 @@
             rangeHint.textContent = `Monto máximo: ${fmt(lim.max, cur)}`;
           }
         }
-        if (btn) btn.disabled = true;
+        if (btn) btn.classList.add("is-disabled");
       } else {
         amount.classList.remove("is-invalid");
         amount.classList.add("is-valid");
