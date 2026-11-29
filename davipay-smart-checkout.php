@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.64
+ * Version: 1.3.65
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.64');
+define('DAVIPAY_SCS_VERSION', '1.3.65');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -692,7 +692,7 @@ function davipay_scs_render_settings_page()
       <div class="davipay-sc-card" style="margin-top:24px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
           <h2 style="margin:0;">Últimas transacciones (API DaviPay)</h2>
-          <a href="<?php echo esc_url(add_query_arg('davipay_refresh_tx', '1')); ?>" class="button button-secondary">Actualizar</a>
+          <a href="<?php echo esc_url(add_query_arg('davipay_refresh_tx', '1') . '#transactions'); ?>" class="button button-secondary">Actualizar</a>
         </div>
         <div style="overflow-x:auto;">
           <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
@@ -766,18 +766,26 @@ function davipay_scs_render_settings_page()
     (function(){
       var tabs=document.querySelectorAll('.davipay-sc-tab');
       var panels=document.querySelectorAll('.davipay-sc-tab-panel');
+      function activate(target){
+        tabs.forEach(function(b){
+          var active=b.getAttribute('data-tab')===target;
+          b.style.background=active?'#fff':'transparent';
+          b.style.color=active?'#09090b':'#71717a';
+          b.style.boxShadow=active?'0 1px 2px rgba(0,0,0,0.06)':'none';
+        });
+        panels.forEach(function(p){
+          p.style.display=p.getAttribute('data-panel')===target?'block':'none';
+        });
+      }
+      var initial=(window.location.hash||'').replace('#','');
+      if(initial==='settings'||initial==='preview'||initial==='transactions'){
+        activate(initial);
+      }
       tabs.forEach(function(t){
         t.addEventListener('click',function(){
           var target=t.getAttribute('data-tab');
-          tabs.forEach(function(b){
-            var active=b===t;
-            b.style.background=active?'#fff':'transparent';
-            b.style.color=active?'#09090b':'#71717a';
-            b.style.boxShadow=active?'0 1px 2px rgba(0,0,0,0.06)':'none';
-          });
-          panels.forEach(function(p){
-            p.style.display=p.getAttribute('data-panel')===target?'block':'none';
-          });
+          if(history.replaceState){history.replaceState(null,'','#'+target);}else{window.location.hash=target;}
+          activate(target);
         });
       });
     })();
