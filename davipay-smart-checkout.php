@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.63
+ * Version: 1.3.64
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.63');
+define('DAVIPAY_SCS_VERSION', '1.3.64');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -677,6 +677,9 @@ function davipay_scs_render_settings_page()
     $s_tx = davipay_scs_get_settings();
     $tx_list = [];
     if (!empty($s_tx['davipay_public_key']) && !empty($s_tx['davipay_private_key'])) {
+      if (isset($_GET['davipay_refresh_tx'])) {
+        delete_transient('davipay_scs_api_tx');
+      }
       $tx_list = get_transient('davipay_scs_api_tx');
       if ($tx_list === false) {
         $gw = new Davipay_SCS_Gateway();
@@ -687,7 +690,10 @@ function davipay_scs_render_settings_page()
     }
     if (is_array($tx_list) && !empty($tx_list)): ?>
       <div class="davipay-sc-card" style="margin-top:24px;">
-        <h2 style="margin-top:0;">Últimas transacciones (API DaviPay)</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+          <h2 style="margin:0;">Últimas transacciones (API DaviPay)</h2>
+          <a href="<?php echo esc_url(add_query_arg('davipay_refresh_tx', '1')); ?>" class="button button-secondary">Actualizar</a>
+        </div>
         <div style="overflow-x:auto;">
           <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
             <thead>
