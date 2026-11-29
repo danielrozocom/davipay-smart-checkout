@@ -99,4 +99,23 @@ class Davipay_SCS_Gateway implements Davipay_SCS_Payment_Gateway_Interface
     $rows = $json['data']['data'] ?? ($json['data'] ?? []);
     return is_array($rows) ? $rows : [];
   }
+
+  public function get_transaction_detail($token, $reference_payco)
+  {
+    $res = wp_remote_post($this->base_url . '/transaction/detail', [
+      'headers' => [
+        'Content-Type'  => 'application/json',
+        'Authorization' => 'Bearer ' . $token,
+      ],
+      'body'    => wp_json_encode(['referencePayco' => (int) $reference_payco]),
+      'timeout' => 15,
+    ]);
+
+    if (is_wp_error($res) || wp_remote_retrieve_response_code($res) !== 200) {
+      return [];
+    }
+
+    $json = json_decode(wp_remote_retrieve_body($res), true);
+    return is_array($json['data'] ?? null) ? $json['data'] : [];
+  }
 }

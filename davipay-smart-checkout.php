@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.61
+ * Version: 1.3.62
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.61');
+define('DAVIPAY_SCS_VERSION', '1.3.62');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -743,9 +743,7 @@ function davipay_scs_render_settings_page()
                   <td style="padding:10px 8px;color:#71717a;"><?php echo esc_html($fmt_dt); ?></td>
                   <td style="padding:10px 8px;white-space:nowrap;">
                     <a href="<?php echo esc_url($davipay_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;">DaviPay ↗</a>
-                    <?php if (!is_numeric($receipt_ref)): ?>
-                      <a href="<?php echo esc_url($receipt_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;margin-left:4px;">Comprobante</a>
-                    <?php endif; ?>
+                    <a href="<?php echo esc_url($receipt_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;margin-left:4px;">Comprobante</a>
                   </td>
                 </tr>
               <?php endforeach; ?>
@@ -1302,11 +1300,31 @@ add_shortcode('davipay_response', function () {
       <?php if (!$ref): ?>
         <p style="margin:0;color:#71717a;font-size:14px;text-align:center;">No se encontró referencia de pago (<code>ref_payco</code>) en la URL.</p>
       <?php else:
-        $res = wp_remote_get('https://secure.epayco.co/validation/v1/reference/' . rawurlencode($ref), ['timeout' => 15]);
         $data = [];
-        if (!is_wp_error($res) && wp_remote_retrieve_response_code($res) === 200) {
-          $json = json_decode(wp_remote_retrieve_body($res), true);
-          $data = $json['data'] ?? [];
+        if (is_numeric($ref) && !empty($s['davipay_public_key']) && !empty($s['davipay_private_key'])) {
+          $gw = new Davipay_SCS_Gateway();
+          $tk = $gw->get_token($s['davipay_public_key'], $s['davipay_private_key']);
+          $d  = !is_wp_error($tk) ? $gw->get_transaction_detail($tk, $ref) : [];
+          if (!empty($d)) {
+            $st = $d['status'] ?? ($d['response'] ?? 'Desconocido');
+            $data = [
+              'x_ref_payco'            => $d['referencePayco'] ?? $ref,
+              'x_amount'               => $d['amount'] ?? '',
+              'x_currency_code'        => $d['currency'] ?? 'COP',
+              'x_description'          => $d['description'] ?? '',
+              'x_franchise'            => $d['paymentMethod'] ?? ($d['franchise'] ?? ''),
+              'x_transaction_date'     => $d['transactionDate'] ?? '',
+              'x_response'             => $st,
+              'x_cod_response'         => stripos((string) $st, 'acept') !== false ? 1 : (stripos((string) $st, 'pend') !== false ? 3 : 2),
+              'x_response_reason_text' => $d['response'] ?? '',
+            ];
+          }
+        } else {
+          $res = wp_remote_get('https://secure.epayco.co/validation/v1/reference/' . rawurlencode($ref), ['timeout' => 15]);
+          if (!is_wp_error($res) && wp_remote_retrieve_response_code($res) === 200) {
+            $json = json_decode(wp_remote_retrieve_body($res), true);
+            $data = $json['data'] ?? [];
+          }
         }
         $status = $data['x_response'] ?? 'Desconocido';
         $code   = (int) ($data['x_cod_response'] ?? 0);
