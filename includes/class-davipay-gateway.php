@@ -5,9 +5,9 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * ePayco / DaviPay Apify v2 gateway implementation.
+ * DaviPay Apify v2 gateway implementation.
  */
-class Davipay_SCS_Epayco_Gateway implements Davipay_SCS_Payment_Gateway_Interface
+class Davipay_SCS_Gateway implements Davipay_SCS_Payment_Gateway_Interface
 {
   /** @var string */
   private $base_url;
@@ -78,5 +78,25 @@ class Davipay_SCS_Epayco_Gateway implements Davipay_SCS_Payment_Gateway_Interfac
     }
 
     return $session_id;
+  }
+
+  public function get_transactions($token, $limit = 15)
+  {
+    $res = wp_remote_post($this->base_url . '/transaction', [
+      'headers' => [
+        'Content-Type'  => 'application/json',
+        'Authorization' => 'Bearer ' . $token,
+      ],
+      'body'    => wp_json_encode(['pagination' => ['page' => 1, 'limit' => (int) $limit]]),
+      'timeout' => 15,
+    ]);
+
+    if (is_wp_error($res) || wp_remote_retrieve_response_code($res) !== 200) {
+      return [];
+    }
+
+    $json = json_decode(wp_remote_retrieve_body($res), true);
+    $rows = $json['data']['data'] ?? ($json['data'] ?? []);
+    return is_array($rows) ? $rows : [];
   }
 }

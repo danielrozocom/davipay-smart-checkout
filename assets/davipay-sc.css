@@ -104,6 +104,30 @@ select.davipay-sc-control{
 .davipay-sc-btn[disabled], .davipay-sc-btn.is-disabled{ opacity: .7 !important; cursor: not-allowed !important; }
 .davipay-sc-btn.davipay-sc-btn-svg[disabled], .davipay-sc-btn.davipay-sc-btn-svg.is-disabled{ opacity: .4 !important; filter: grayscale(100%) !important; cursor: not-allowed !important; }
 
+/* Receipt serrated bottom edge */
+.davipay-sc-receipt{
+  position: relative;
+  border-bottom: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  margin-bottom: 14px !important;
+}
+.davipay-sc-receipt::after{
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -10px;
+  height: 10px;
+  background-image:
+    linear-gradient(135deg, #ffffff 50%, transparent 50%),
+    linear-gradient(225deg, #ffffff 50%, transparent 50%);
+  background-position: 0 0;
+  background-size: 16px 10px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,0.06));
+}
+
 /* Messages bigger + clear */
 .davipay-sc-msg{
   margin-top: 14px !important;

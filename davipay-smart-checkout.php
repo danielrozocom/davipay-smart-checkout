@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.41
+ * Version: 1.3.48
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,14 +12,15 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.41');
+define('DAVIPAY_SCS_VERSION', '1.3.48');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
-require_once plugin_dir_path(__FILE__) . 'includes/class-epayco-gateway.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-davipay-gateway.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-trm-service.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-ajax-handler.php';
 
-(new Davipay_SCS_Ajax_Handler(new Davipay_SCS_Epayco_Gateway()))->register();
+(new Davipay_SCS_Ajax_Handler(new Davipay_SCS_Gateway()))->register();
 
 /**
  * GitHub Auto-Updater
@@ -281,65 +282,7 @@ add_filter('script_loader_tag', function ($tag, $handle, $src) {
  */
 function davipay_scs_fetch_trm()
 {
-  $trm_value = 0;
-  $vig = '';
-  $userAgent = 'WordPress/' . get_bloginfo('version') . '; ' . home_url();
-
-  // 1. Intentar con Socrata / datos.gov.co
-  $url = 'https://www.datos.gov.co/resource/ceyp-9c7c.json?$order=vigenciadesde%20DESC&$limit=1';
-  $res = wp_remote_get($url, [
-    'timeout' => 15,
-    'headers' => [
-      'Accept' => 'application/json',
-      'User-Agent' => $userAgent,
-    ],
-  ]);
-
-  if (!is_wp_error($res)) {
-    $code = wp_remote_retrieve_response_code($res);
-    $body = wp_remote_retrieve_body($res);
-    if ($code >= 200 && $code < 300) {
-      $json = json_decode($body, true);
-      if (is_array($json) && !empty($json[0])) {
-        $trm_value = isset($json[0]['valor']) ? floatval($json[0]['valor']) : 0;
-        $vig = $json[0]['vigenciadesde'] ?? '';
-      }
-    }
-  }
-
-  // 2. Si falló la anterior, usar co.dolarapi.com como fallback rápido y estable
-  if ($trm_value <= 0) {
-    $url = 'https://co.dolarapi.com/v1/trm';
-    $res = wp_remote_get($url, [
-      'timeout' => 10,
-      'headers' => [
-        'Accept' => 'application/json',
-        'User-Agent' => $userAgent,
-      ],
-    ]);
-
-    if (!is_wp_error($res)) {
-      $code = wp_remote_retrieve_response_code($res);
-      $body = wp_remote_retrieve_body($res);
-      if ($code >= 200 && $code < 300) {
-        $json = json_decode($body, true);
-        if (is_array($json) && isset($json['valor'])) {
-          $trm_value = floatval($json['valor']);
-          $vig = $json['fechaActualizacion'] ?? '';
-        }
-      }
-    }
-  }
-
-  if ($trm_value <= 0) {
-    return new WP_Error('davipay_trm_failed', 'No se pudo obtener la TRM de ninguna fuente.');
-  }
-
-  return [
-    'trm' => $trm_value,
-    'vigenciadesde' => $vig,
-    'fetched_at' => time(),
-  ];
+  return (new Davipay_SCS_TRM_Service(DAVIPAY_SCS_TRM_TRANSIENT))->fetch_remote();
 }
 
 function davipay_scs_get_trm_today()
@@ -482,7 +425,18 @@ add_action('admin_init', function () {
       if (isset($trm['fetched_at'])) {
         $fetchedTs = is_numeric($trm['fetched_at']) ? intval($trm['fetched_at']) : strtotime((string) $trm['fetched_at']);
       }
-      $dateStr = $fetchedTs ? (function_exists('wp_date') ? wp_date('d M Y, h:i A', $fetchedTs) : date_i18n('d M Y, h:i A', $fetchedTs)) : '—';
+      $dateStr = '—';
+      if ($fetchedTs) {
+        $days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        $months = ['', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+        $w = (int) (function_exists('wp_date') ? wp_date('w', $fetchedTs) : date_i18n('w', $fetchedTs));
+        $d = function_exists('wp_date') ? wp_date('d', $fetchedTs) : date_i18n('d', $fetchedTs);
+        $n = (int) (function_exists('wp_date') ? wp_date('n', $fetchedTs) : date_i18n('n', $fetchedTs));
+        $y = function_exists('wp_date') ? wp_date('Y', $fetchedTs) : date_i18n('Y', $fetchedTs);
+        $t = function_exists('wp_date') ? wp_date('h:i:s', $fetchedTs) : date_i18n('h:i:s', $fetchedTs);
+        $a = (function_exists('wp_date') ? wp_date('A', $fetchedTs) : date_i18n('A', $fetchedTs)) === 'AM' ? 'A.M.' : 'P.M.';
+        $dateStr = $days[$w] . ' ' . $d . '/' . $months[$n] . '/' . $y . ' - ' . $t . ' ' . $a;
+      }
 
       // Current mode detection for display
       $s = davipay_scs_get_settings();
@@ -700,6 +654,58 @@ function davipay_scs_render_settings_page()
         <?php echo do_shortcode('[davipay_smart_checkout]'); ?>
       </div>
     </div>
+
+    <?php
+    $s_tx = davipay_scs_get_settings();
+    $tx_list = [];
+    if (!empty($s_tx['davipay_public_key']) && !empty($s_tx['davipay_private_key'])) {
+      $tx_list = get_transient('davipay_scs_api_tx');
+      if ($tx_list === false) {
+        $gw = new Davipay_SCS_Gateway();
+        $tk = $gw->get_token($s_tx['davipay_public_key'], $s_tx['davipay_private_key']);
+        $tx_list = !is_wp_error($tk) ? $gw->get_transactions($tk, 15) : [];
+        set_transient('davipay_scs_api_tx', $tx_list, 5 * MINUTE_IN_SECONDS);
+      }
+    }
+    if (is_array($tx_list) && !empty($tx_list)): ?>
+      <div class="davipay-sc-card" style="margin-top:24px;">
+        <h2 style="margin-top:0;">Últimas transacciones (API DaviPay)</h2>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+            <thead>
+              <tr style="border-bottom:1px solid #e4e4e7;color:#71717a;">
+                <th style="padding:10px 8px;font-weight:500;">Referencia</th>
+                <th style="padding:10px 8px;font-weight:500;">Monto</th>
+                <th style="padding:10px 8px;font-weight:500;">Estado</th>
+                <th style="padding:10px 8px;font-weight:500;">Método</th>
+                <th style="padding:10px 8px;font-weight:500;">Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ($tx_list as $tx):
+                $ref_val = $tx['referencePayco'] ?? ($tx['ref_payco'] ?? '');
+                $amt_val = $tx['amount'] ?? '';
+                $cur_val = $tx['currency'] ?? 'COP';
+                $st_val  = $tx['status'] ?? ($tx['response'] ?? 'Desconocido');
+                $met_val = $tx['paymentMethod'] ?? ($tx['franchise'] ?? 'DaviPay');
+                $dt_val  = $tx['transactionDate'] ?? ($tx['date'] ?? '');
+                $is_ok   = stripos((string) $st_val, 'acept') !== false;
+                $is_pend = stripos((string) $st_val, 'pend') !== false;
+                $bg = $is_ok ? '#ecfdf5' : ($is_pend ? '#fffbeb' : '#fef2f2');
+                $fg = $is_ok ? '#065f46' : ($is_pend ? '#92400e' : '#991b1b'); ?>
+                <tr style="border-bottom:1px solid #f4f4f5;">
+                  <td style="padding:10px 8px;font-family:monospace;"><?php echo esc_html($ref_val); ?></td>
+                  <td style="padding:10px 8px;font-weight:500;"><?php echo esc_html($amt_val . ' ' . $cur_val); ?></td>
+                  <td style="padding:10px 8px;"><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:<?php echo esc_attr($bg); ?>;color:<?php echo esc_attr($fg); ?>;"><?php echo esc_html($st_val); ?></span></td>
+                  <td style="padding:10px 8px;color:#52525b;"><?php echo esc_html($met_val); ?></td>
+                  <td style="padding:10px 8px;color:#71717a;"><?php echo esc_html($dt_val); ?></td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <?php endif; ?>
   </div>
 <?php }
 
@@ -1075,7 +1081,12 @@ function davipay_scs_field_auto_usd_limits_forced()
 
 
 /** Shortcode markup */
-add_shortcode('davipay_smart_checkout', function () {
+add_shortcode('davipay_smart_checkout', function ($atts = []) {
+  $atts = shortcode_atts([
+    'amount'      => '',
+    'currency'    => '',
+    'description' => '',
+  ], $atts, 'davipay_smart_checkout');
   davipay_scs_enqueue_front_assets();
   $s = davipay_scs_get_settings();
 
@@ -1131,6 +1142,40 @@ add_shortcode('davipay_smart_checkout', function () {
   return ob_get_clean();
 });
 
+/** Confirmation webhook receiver: /?davipay_confirmation=1 */
+add_action('init', function () {
+  if (!isset($_GET['davipay_confirmation'])) {
+    return;
+  }
+
+  $ref = isset($_REQUEST['x_ref_payco']) ? sanitize_text_field(wp_unslash($_REQUEST['x_ref_payco'])) : '';
+  if ($ref === '') {
+    wp_send_json_error(['message' => 'Missing x_ref_payco'], 400);
+  }
+
+  $tx_list = get_option('davipay_scs_transactions', []);
+  if (!is_array($tx_list)) {
+    $tx_list = [];
+  }
+
+  $tx_list[$ref] = [
+    'ref'      => $ref,
+    'code'     => isset($_REQUEST['x_cod_response']) ? (int) $_REQUEST['x_cod_response'] : 0,
+    'status'   => isset($_REQUEST['x_response']) ? sanitize_text_field(wp_unslash($_REQUEST['x_response'])) : 'Desconocido',
+    'amount'   => isset($_REQUEST['x_amount']) ? sanitize_text_field(wp_unslash($_REQUEST['x_amount'])) : '',
+    'currency' => isset($_REQUEST['x_currency_code']) ? sanitize_text_field(wp_unslash($_REQUEST['x_currency_code'])) : 'COP',
+    'method'   => isset($_REQUEST['x_franchise']) ? sanitize_text_field(wp_unslash($_REQUEST['x_franchise'])) : 'DaviPay',
+    'date'     => isset($_REQUEST['x_transaction_date']) ? sanitize_text_field(wp_unslash($_REQUEST['x_transaction_date'])) : current_time('mysql'),
+  ];
+
+  if (count($tx_list) > 50) {
+    $tx_list = array_slice($tx_list, -50, null, true);
+  }
+
+  update_option('davipay_scs_transactions', array_reverse($tx_list, true), false);
+  wp_send_json_success(['received' => true]);
+});
+
 /** Clean URL support for response page: /<slug>/<ref_payco> */
 add_filter('query_vars', function ($vars) {
   $vars[] = 'ref_payco';
@@ -1180,7 +1225,7 @@ add_shortcode('davipay_response', function () {
   ob_start();
   ?>
   <div class="davipay-sc-wrap" style="--davipay-font: <?php echo esc_attr($font_family); ?>; --davipay-primary: <?php echo esc_attr($s['primary_color']); ?>;">
-    <div class="davipay-sc-card" style="max-width:640px;width:100%;box-sizing:border-box;margin:0 auto;padding:28px;border:1px solid #e4e4e7;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.04);font-family:var(--davipay-font);">
+    <div class="davipay-sc-card davipay-sc-receipt" style="max-width:640px;width:100%;box-sizing:border-box;margin:0 auto;padding:28px;border:1px solid #e4e4e7;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.04);font-family:var(--davipay-font);">
       <?php if (!$ref): ?>
         <p style="margin:0;color:#71717a;font-size:14px;text-align:center;">No se encontró referencia de pago (<code>ref_payco</code>) en la URL.</p>
       <?php else:
@@ -1247,6 +1292,13 @@ add_shortcode('davipay_response', function () {
               </div>
             <?php endforeach; ?>
           </div>
+          <div class="davipay-sc-no-print" style="margin-top:18px;padding-top:14px;border-top:1px solid #f4f4f5;display:flex;justify-content:flex-end;">
+            <button type="button" onclick="window.print();" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #e4e4e7;border-radius:6px;background:#fff;color:#09090b;font-size:12px;font-weight:500;cursor:pointer;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+              Imprimir / Guardar PDF
+            </button>
+          </div>
+          <style>@media print{.davipay-sc-no-print{display:none !important;}}</style>
         <?php else: ?>
           <p style="margin:0;color:#71717a;font-size:13px;">No pudimos consultar el detalle de la referencia <code><?php echo esc_html($ref); ?></code> en este momento.</p>
         <?php endif; ?>
@@ -1255,6 +1307,40 @@ add_shortcode('davipay_response', function () {
   </div>
   <?php
   return ob_get_clean();
+});
+
+/** Confirmation webhook receiver: /?davipay_confirmation=1 */
+add_action('init', function () {
+  if (!isset($_GET['davipay_confirmation'])) {
+    return;
+  }
+
+  $ref = isset($_REQUEST['x_ref_payco']) ? sanitize_text_field(wp_unslash($_REQUEST['x_ref_payco'])) : '';
+  if ($ref === '') {
+    wp_send_json_error(['message' => 'Missing x_ref_payco'], 400);
+  }
+
+  $tx_list = get_option('davipay_scs_transactions', []);
+  if (!is_array($tx_list)) {
+    $tx_list = [];
+  }
+
+  $tx_list[$ref] = [
+    'ref'      => $ref,
+    'code'     => isset($_REQUEST['x_cod_response']) ? (int) $_REQUEST['x_cod_response'] : 0,
+    'status'   => isset($_REQUEST['x_response']) ? sanitize_text_field(wp_unslash($_REQUEST['x_response'])) : 'Desconocido',
+    'amount'   => isset($_REQUEST['x_amount']) ? sanitize_text_field(wp_unslash($_REQUEST['x_amount'])) : '',
+    'currency' => isset($_REQUEST['x_currency_code']) ? sanitize_text_field(wp_unslash($_REQUEST['x_currency_code'])) : 'COP',
+    'method'   => isset($_REQUEST['x_franchise']) ? sanitize_text_field(wp_unslash($_REQUEST['x_franchise'])) : 'DaviPay',
+    'date'     => isset($_REQUEST['x_transaction_date']) ? sanitize_text_field(wp_unslash($_REQUEST['x_transaction_date'])) : current_time('mysql'),
+  ];
+
+  if (count($tx_list) > 50) {
+    $tx_list = array_slice($tx_list, -50, null, true);
+  }
+
+  update_option('davipay_scs_transactions', array_reverse($tx_list, true), false);
+  wp_send_json_success(['received' => true]);
 });
 
 /** Clean URL support for response page: /<slug>/<ref_payco> */
