@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.65
+ * Version: 1.3.66
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.65');
+define('DAVIPAY_SCS_VERSION', '1.3.66');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -660,7 +660,8 @@ function davipay_scs_render_settings_page()
       <div class="davipay-sc-card" style="max-width:540px;">
         <h2 style="margin-top:0;">Vista previa del formulario de pago</h2>
         <p style="margin:0 0 14px;font-size:12px;color:#71717a;">Así se ve exactamente el shortcode <code>[davipay_smart_checkout]</code> en tu sitio.</p>
-        <?php if (($s['mode'] ?? 'onpage') === 'standard'): ?>
+        <?php $s_prev_mode = davipay_scs_get_settings()['mode'] ?? 'onpage';
+        if ($s_prev_mode === 'standard'): ?>
           <div style="margin:0 0 14px;padding:10px 12px;border:1px solid #fde68a;border-radius:6px;background:#fffbeb;color:#92400e;font-size:12px;">
             <strong>Nota:</strong> Estás usando el modo <strong>Externo (standard)</strong>; si haces clic en pagar desde aquí, te redirigirá fuera del panel de ajustes.
           </div>
