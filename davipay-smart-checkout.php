@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.55
+ * Version: 1.3.59
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.55');
+define('DAVIPAY_SCS_VERSION', '1.3.59');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -660,6 +660,11 @@ function davipay_scs_render_settings_page()
       <div class="davipay-sc-card" style="max-width:540px;">
         <h2 style="margin-top:0;">Vista previa del formulario de pago</h2>
         <p style="margin:0 0 14px;font-size:12px;color:#71717a;">Así se ve exactamente el shortcode <code>[davipay_smart_checkout]</code> en tu sitio.</p>
+        <?php if (($s['mode'] ?? 'onpage') === 'standard'): ?>
+          <div style="margin:0 0 14px;padding:10px 12px;border:1px solid #fde68a;border-radius:6px;background:#fffbeb;color:#92400e;font-size:12px;">
+            <strong>Nota:</strong> Estás usando el modo <strong>Externo (standard)</strong>; si haces clic en pagar desde aquí, te redirigirá fuera del panel de ajustes.
+          </div>
+        <?php endif; ?>
         <div style="padding:16px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;">
           <?php echo do_shortcode('[davipay_smart_checkout]'); ?>
         </div>
@@ -707,18 +712,31 @@ function davipay_scs_render_settings_page()
                 $st_val  = $tx['status'] ?? ($tx['response'] ?? 'Desconocido');
                 $met_val = $tx['paymentMethod'] ?? ($tx['franchise'] ?? 'DaviPay');
                 $dt_val  = $tx['transactionDate'] ?? ($tx['date'] ?? '');
+                $fmt_dt  = $dt_val;
+                if ($dt_val) {
+                  try {
+                    $dt_obj = new DateTime((string) $dt_val);
+                    $days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                    $months = ['', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+                    $ampm = $dt_obj->format('A') === 'AM' ? 'A.M.' : 'P.M.';
+                    $fmt_dt = $days[(int) $dt_obj->format('w')] . ' ' . $dt_obj->format('d') . '/' . $months[(int) $dt_obj->format('n')] . '/' . $dt_obj->format('Y') . ' - ' . $dt_obj->format('h:i:s') . ' ' . $ampm;
+                  } catch (Exception $e) {
+                    $fmt_dt = $dt_val;
+                  }
+                }
                 $is_ok   = stripos((string) $st_val, 'acept') !== false;
                 $is_pend = stripos((string) $st_val, 'pend') !== false;
                 $bg = $is_ok ? '#ecfdf5' : ($is_pend ? '#fffbeb' : '#fef2f2');
                 $fg = $is_ok ? '#065f46' : ($is_pend ? '#92400e' : '#991b1b');
                 $davipay_url = 'https://dashboard.davipay.com/transacciones/detalle/' . rawurlencode((string) $ref_val);
-                $receipt_url = home_url('/' . $resp_slug . '/' . rawurlencode((string) $ref_val) . '/'); ?>
+                $receipt_ref = $tx['ref_payco'] ?? ($tx['refPayco'] ?? $ref_val);
+                $receipt_url = home_url('/' . $resp_slug . '/' . rawurlencode((string) $receipt_ref) . '/'); ?>
                 <tr style="border-bottom:1px solid #f4f4f5;">
                   <td style="padding:10px 8px;font-family:monospace;"><?php echo esc_html($ref_val); ?></td>
                   <td style="padding:10px 8px;font-weight:500;"><?php echo esc_html($fmt_amt); ?></td>
                   <td style="padding:10px 8px;"><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:<?php echo esc_attr($bg); ?>;color:<?php echo esc_attr($fg); ?>;"><?php echo esc_html($st_val); ?></span></td>
                   <td style="padding:10px 8px;color:#52525b;"><?php echo esc_html($met_val); ?></td>
-                  <td style="padding:10px 8px;color:#71717a;"><?php echo esc_html($dt_val); ?></td>
+                  <td style="padding:10px 8px;color:#71717a;"><?php echo esc_html($fmt_dt); ?></td>
                   <td style="padding:10px 8px;white-space:nowrap;">
                     <a href="<?php echo esc_url($davipay_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;">DaviPay ↗</a>
                     <a href="<?php echo esc_url($receipt_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;margin-left:4px;">Comprobante</a>
