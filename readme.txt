@@ -1,5 +1,5 @@
 === DaviPay Smart Checkout ===
-Stable tag: 1.3.48
+Stable tag: 1.3.50
 
 Cambios:
 - Autor: Daniel Rozo (https://danielrozo.com/)

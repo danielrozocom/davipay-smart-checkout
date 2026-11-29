@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.48
+ * Version: 1.3.50
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.48');
+define('DAVIPAY_SCS_VERSION', '1.3.50');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -640,20 +640,33 @@ function davipay_scs_render_settings_page()
       </div>
       <span class="davipay-sc-pill">v<?php echo esc_html(DAVIPAY_SCS_VERSION); ?></span>
     </div>
-    <form method="post" action="options.php" style="margin-top:16px;">
-      <?php
-      settings_fields('davipay_scs_group');
-      do_settings_sections('davipay-smart-checkout');
-      submit_button('Guardar cambios');
-      ?>
-    </form>
-    <div class="davipay-sc-card" style="margin-top:24px;max-width:540px;">
-      <h2 style="margin-top:0;">Vista previa del formulario de pago</h2>
-      <p style="margin:0 0 14px;font-size:12px;color:#71717a;">Así se ve exactamente el shortcode <code>[davipay_smart_checkout]</code> en tu sitio.</p>
-      <div style="padding:16px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;">
-        <?php echo do_shortcode('[davipay_smart_checkout]'); ?>
+    <div class="davipay-sc-tabs" style="display:inline-flex;flex-wrap:wrap;gap:4px;background:#f4f4f5;padding:4px;border-radius:8px;border:1px solid #e4e4e7;margin-bottom:20px;">
+      <button type="button" class="davipay-sc-tab is-active" data-tab="settings" style="padding:7px 14px;border:0;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:#fff;color:#09090b;box-shadow:0 1px 2px rgba(0,0,0,0.06);">Configuración</button>
+      <button type="button" class="davipay-sc-tab" data-tab="preview" style="padding:7px 14px;border:0;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:#71717a;">Vista previa</button>
+      <button type="button" class="davipay-sc-tab" data-tab="transactions" style="padding:7px 14px;border:0;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:#71717a;">Transacciones</button>
+    </div>
+
+    <div class="davipay-sc-tab-panel" data-panel="settings">
+      <form method="post" action="options.php" style="margin-top:0;">
+        <?php
+        settings_fields('davipay_scs_group');
+        do_settings_sections('davipay-smart-checkout');
+        submit_button('Guardar cambios');
+        ?>
+      </form>
+    </div>
+
+    <div class="davipay-sc-tab-panel" data-panel="preview" style="display:none;">
+      <div class="davipay-sc-card" style="max-width:540px;">
+        <h2 style="margin-top:0;">Vista previa del formulario de pago</h2>
+        <p style="margin:0 0 14px;font-size:12px;color:#71717a;">Así se ve exactamente el shortcode <code>[davipay_smart_checkout]</code> en tu sitio.</p>
+        <div style="padding:16px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;">
+          <?php echo do_shortcode('[davipay_smart_checkout]'); ?>
+        </div>
       </div>
     </div>
+
+    <div class="davipay-sc-tab-panel" data-panel="transactions" style="display:none;">
 
     <?php
     $s_tx = davipay_scs_get_settings();
@@ -679,33 +692,69 @@ function davipay_scs_render_settings_page()
                 <th style="padding:10px 8px;font-weight:500;">Estado</th>
                 <th style="padding:10px 8px;font-weight:500;">Método</th>
                 <th style="padding:10px 8px;font-weight:500;">Fecha</th>
+                <th style="padding:10px 8px;font-weight:500;">Acciones</th>
               </tr>
             </thead>
             <tbody>
-              <?php foreach ($tx_list as $tx):
+              <?php
+              $resp_base = trim((string) ($s_tx['url_response'] ?? ''));
+              $resp_slug = $resp_base ? trim((string) wp_parse_url($resp_base, PHP_URL_PATH), '/') : 'resultado-transaccion';
+              foreach ($tx_list as $tx):
                 $ref_val = $tx['referencePayco'] ?? ($tx['ref_payco'] ?? '');
                 $amt_val = $tx['amount'] ?? '';
-                $cur_val = $tx['currency'] ?? 'COP';
+                $cur_val = strtoupper((string) ($tx['currency'] ?? 'COP'));
+                $fmt_amt = is_numeric($amt_val) ? '$' . number_format((float) $amt_val, $cur_val === 'USD' ? 2 : 0, ',', '.') . ' ' . $cur_val : ($amt_val . ' ' . $cur_val);
                 $st_val  = $tx['status'] ?? ($tx['response'] ?? 'Desconocido');
                 $met_val = $tx['paymentMethod'] ?? ($tx['franchise'] ?? 'DaviPay');
                 $dt_val  = $tx['transactionDate'] ?? ($tx['date'] ?? '');
                 $is_ok   = stripos((string) $st_val, 'acept') !== false;
                 $is_pend = stripos((string) $st_val, 'pend') !== false;
                 $bg = $is_ok ? '#ecfdf5' : ($is_pend ? '#fffbeb' : '#fef2f2');
-                $fg = $is_ok ? '#065f46' : ($is_pend ? '#92400e' : '#991b1b'); ?>
+                $fg = $is_ok ? '#065f46' : ($is_pend ? '#92400e' : '#991b1b');
+                $davipay_url = 'https://dashboard.davipay.com/transacciones/detalle/' . rawurlencode((string) $ref_val);
+                $receipt_url = home_url('/' . $resp_slug . '/' . rawurlencode((string) $ref_val) . '/'); ?>
                 <tr style="border-bottom:1px solid #f4f4f5;">
                   <td style="padding:10px 8px;font-family:monospace;"><?php echo esc_html($ref_val); ?></td>
-                  <td style="padding:10px 8px;font-weight:500;"><?php echo esc_html($amt_val . ' ' . $cur_val); ?></td>
+                  <td style="padding:10px 8px;font-weight:500;"><?php echo esc_html($fmt_amt); ?></td>
                   <td style="padding:10px 8px;"><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:<?php echo esc_attr($bg); ?>;color:<?php echo esc_attr($fg); ?>;"><?php echo esc_html($st_val); ?></span></td>
                   <td style="padding:10px 8px;color:#52525b;"><?php echo esc_html($met_val); ?></td>
                   <td style="padding:10px 8px;color:#71717a;"><?php echo esc_html($dt_val); ?></td>
+                  <td style="padding:10px 8px;white-space:nowrap;">
+                    <a href="<?php echo esc_url($davipay_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;">DaviPay ↗</a>
+                    <a href="<?php echo esc_url($receipt_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;margin-left:4px;">Comprobante</a>
+                  </td>
                 </tr>
               <?php endforeach; ?>
             </tbody>
           </table>
         </div>
       </div>
+    <?php else: ?>
+      <div class="davipay-sc-card">
+        <p style="margin:0;color:#71717a;font-size:13px;">No hay transacciones recientes o faltan las credenciales DaviPay.</p>
+      </div>
     <?php endif; ?>
+    </div>
+    <script>
+    (function(){
+      var tabs=document.querySelectorAll('.davipay-sc-tab');
+      var panels=document.querySelectorAll('.davipay-sc-tab-panel');
+      tabs.forEach(function(t){
+        t.addEventListener('click',function(){
+          var target=t.getAttribute('data-tab');
+          tabs.forEach(function(b){
+            var active=b===t;
+            b.style.background=active?'#fff':'transparent';
+            b.style.color=active?'#09090b':'#71717a';
+            b.style.boxShadow=active?'0 1px 2px rgba(0,0,0,0.06)':'none';
+          });
+          panels.forEach(function(p){
+            p.style.display=p.getAttribute('data-panel')===target?'block':'none';
+          });
+        });
+      });
+    })();
+    </script>
   </div>
 <?php }
 
@@ -1119,7 +1168,32 @@ add_shortcode('davipay_smart_checkout', function ($atts = []) {
           </div>
         <?php else: ?>
           <input type="hidden" name="currency" value="<?php echo esc_attr($s['default_currency']); ?>">
-        <?php endif; ?>
+        <?php else: ?>
+      <div class="davipay-sc-card">
+        <p style="margin:0;color:#71717a;font-size:13px;">No hay transacciones recientes o faltan las credenciales DaviPay.</p>
+      </div>
+    <?php endif; ?>
+    </div>
+    <script>
+    (function(){
+      var tabs=document.querySelectorAll('.davipay-sc-tab');
+      var panels=document.querySelectorAll('.davipay-sc-tab-panel');
+      tabs.forEach(function(t){
+        t.addEventListener('click',function(){
+          var target=t.getAttribute('data-tab');
+          tabs.forEach(function(b){
+            var active=b===t;
+            b.style.background=active?'#fff':'transparent';
+            b.style.color=active?'#09090b':'#71717a';
+            b.style.boxShadow=active?'0 1px 2px rgba(0,0,0,0.06)':'none';
+          });
+          panels.forEach(function(p){
+            p.style.display=p.getAttribute('data-panel')===target?'block':'none';
+          });
+        });
+      });
+    })();
+    </script>
 
         <?php
         $btn_style = $s['button_style'] ?? 'simple';
@@ -1132,7 +1206,32 @@ add_shortcode('davipay_smart_checkout', function ($atts = []) {
         <?php else: ?>
           <button type="button" class="davipay-sc-btn"
             data-davipay-sc-pay="1"><?php echo esc_html($s['button_text']); ?></button>
-        <?php endif; ?>
+        <?php else: ?>
+      <div class="davipay-sc-card">
+        <p style="margin:0;color:#71717a;font-size:13px;">No hay transacciones recientes o faltan las credenciales DaviPay.</p>
+      </div>
+    <?php endif; ?>
+    </div>
+    <script>
+    (function(){
+      var tabs=document.querySelectorAll('.davipay-sc-tab');
+      var panels=document.querySelectorAll('.davipay-sc-tab-panel');
+      tabs.forEach(function(t){
+        t.addEventListener('click',function(){
+          var target=t.getAttribute('data-tab');
+          tabs.forEach(function(b){
+            var active=b===t;
+            b.style.background=active?'#fff':'transparent';
+            b.style.color=active?'#09090b':'#71717a';
+            b.style.boxShadow=active?'0 1px 2px rgba(0,0,0,0.06)':'none';
+          });
+          panels.forEach(function(p){
+            p.style.display=p.getAttribute('data-panel')===target?'block':'none';
+          });
+        });
+      });
+    })();
+    </script>
         <div class="davipay-sc-msg" aria-live="polite"></div>
 
       </div>
@@ -1301,8 +1400,58 @@ add_shortcode('davipay_response', function () {
           <style>@media print{.davipay-sc-no-print{display:none !important;}}</style>
         <?php else: ?>
           <p style="margin:0;color:#71717a;font-size:13px;">No pudimos consultar el detalle de la referencia <code><?php echo esc_html($ref); ?></code> en este momento.</p>
-        <?php endif; ?>
-      <?php endif; ?>
+        <?php else: ?>
+      <div class="davipay-sc-card">
+        <p style="margin:0;color:#71717a;font-size:13px;">No hay transacciones recientes o faltan las credenciales DaviPay.</p>
+      </div>
+    <?php endif; ?>
+    </div>
+    <script>
+    (function(){
+      var tabs=document.querySelectorAll('.davipay-sc-tab');
+      var panels=document.querySelectorAll('.davipay-sc-tab-panel');
+      tabs.forEach(function(t){
+        t.addEventListener('click',function(){
+          var target=t.getAttribute('data-tab');
+          tabs.forEach(function(b){
+            var active=b===t;
+            b.style.background=active?'#fff':'transparent';
+            b.style.color=active?'#09090b':'#71717a';
+            b.style.boxShadow=active?'0 1px 2px rgba(0,0,0,0.06)':'none';
+          });
+          panels.forEach(function(p){
+            p.style.display=p.getAttribute('data-panel')===target?'block':'none';
+          });
+        });
+      });
+    })();
+    </script>
+      <?php else: ?>
+      <div class="davipay-sc-card">
+        <p style="margin:0;color:#71717a;font-size:13px;">No hay transacciones recientes o faltan las credenciales DaviPay.</p>
+      </div>
+    <?php endif; ?>
+    </div>
+    <script>
+    (function(){
+      var tabs=document.querySelectorAll('.davipay-sc-tab');
+      var panels=document.querySelectorAll('.davipay-sc-tab-panel');
+      tabs.forEach(function(t){
+        t.addEventListener('click',function(){
+          var target=t.getAttribute('data-tab');
+          tabs.forEach(function(b){
+            var active=b===t;
+            b.style.background=active?'#fff':'transparent';
+            b.style.color=active?'#09090b':'#71717a';
+            b.style.boxShadow=active?'0 1px 2px rgba(0,0,0,0.06)':'none';
+          });
+          panels.forEach(function(p){
+            p.style.display=p.getAttribute('data-panel')===target?'block':'none';
+          });
+        });
+      });
+    })();
+    </script>
     </div>
   </div>
   <?php
