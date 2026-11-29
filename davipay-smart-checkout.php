@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.62
+ * Version: 1.3.63
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.62');
+define('DAVIPAY_SCS_VERSION', '1.3.63');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -733,8 +733,7 @@ function davipay_scs_render_settings_page()
                 $bg = $is_ok ? '#ecfdf5' : ($is_pend ? '#fffbeb' : '#fef2f2');
                 $fg = $is_ok ? '#065f46' : ($is_pend ? '#92400e' : '#991b1b');
                 $davipay_url = 'https://dashboard.davipay.com/transacciones/detalle/' . rawurlencode((string) $ref_val);
-                $receipt_ref = $tx['ref_payco'] ?? ($tx['refPayco'] ?? ($tx['_id'] ?? ($tx['id'] ?? $ref_val)));
-                $receipt_url = home_url('/' . $resp_slug . '/' . rawurlencode((string) $receipt_ref) . '/'); ?>
+                $receipt_url = 'https://dashboard.davipay.com/ver/transaccion/' . rawurlencode((string) $ref_val); ?>
                 <tr style="border-bottom:1px solid #f4f4f5;">
                   <td style="padding:10px 8px;font-family:monospace;"><?php echo esc_html($ref_val); ?></td>
                   <td style="padding:10px 8px;font-weight:500;"><?php echo esc_html($fmt_amt); ?></td>
