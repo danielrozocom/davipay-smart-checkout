@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaviPay Smart Checkout
  * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.54
+ * Version: 1.3.55
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.54');
+define('DAVIPAY_SCS_VERSION', '1.3.55');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1350,58 +1350,8 @@ add_shortcode('davipay_response', function () {
           <style>@media print{body *{visibility:hidden !important;}.davipay-sc-receipt,.davipay-sc-receipt *{visibility:visible !important;}.davipay-sc-receipt{position:fixed !important;left:50% !important;top:24px !important;transform:translateX(-50%) !important;box-shadow:none !important;}.davipay-sc-no-print{display:none !important;}}</style>
         <?php else: ?>
           <p style="margin:0;color:#71717a;font-size:13px;">No pudimos consultar el detalle de la referencia <code><?php echo esc_html($ref); ?></code> en este momento.</p>
-        <?php else: ?>
-      <div class="davipay-sc-card">
-        <p style="margin:0;color:#71717a;font-size:13px;">No hay transacciones recientes o faltan las credenciales DaviPay.</p>
-      </div>
-    <?php endif; ?>
-    </div>
-    <script>
-    (function(){
-      var tabs=document.querySelectorAll('.davipay-sc-tab');
-      var panels=document.querySelectorAll('.davipay-sc-tab-panel');
-      tabs.forEach(function(t){
-        t.addEventListener('click',function(){
-          var target=t.getAttribute('data-tab');
-          tabs.forEach(function(b){
-            var active=b===t;
-            b.style.background=active?'#fff':'transparent';
-            b.style.color=active?'#09090b':'#71717a';
-            b.style.boxShadow=active?'0 1px 2px rgba(0,0,0,0.06)':'none';
-          });
-          panels.forEach(function(p){
-            p.style.display=p.getAttribute('data-panel')===target?'block':'none';
-          });
-        });
-      });
-    })();
-    </script>
-      <?php else: ?>
-      <div class="davipay-sc-card">
-        <p style="margin:0;color:#71717a;font-size:13px;">No hay transacciones recientes o faltan las credenciales DaviPay.</p>
-      </div>
-    <?php endif; ?>
-    </div>
-    <script>
-    (function(){
-      var tabs=document.querySelectorAll('.davipay-sc-tab');
-      var panels=document.querySelectorAll('.davipay-sc-tab-panel');
-      tabs.forEach(function(t){
-        t.addEventListener('click',function(){
-          var target=t.getAttribute('data-tab');
-          tabs.forEach(function(b){
-            var active=b===t;
-            b.style.background=active?'#fff':'transparent';
-            b.style.color=active?'#09090b':'#71717a';
-            b.style.boxShadow=active?'0 1px 2px rgba(0,0,0,0.06)':'none';
-          });
-          panels.forEach(function(p){
-            p.style.display=p.getAttribute('data-panel')===target?'block':'none';
-          });
-        });
-      });
-    })();
-    </script>
+        <?php endif; ?>
+      <?php endif; ?>
     </div>
   </div>
   <?php
