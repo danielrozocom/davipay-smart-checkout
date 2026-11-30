@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Davipay Smart Checkout
  * Description: Shortcode + UI + Davipay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.70
+ * Version: 1.3.71
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.70');
+define('DAVIPAY_SCS_VERSION', '1.3.71');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1172,17 +1172,12 @@ function davipay_scs_field_methods_disable()
   $disabled = is_array($s['methods_disable'] ?? null) ? $s['methods_disable'] : [];
   $groups = [
     'Tarjeta de crédito y/o débito (TDC)' => [
-      'TDC'  => 'Toda la categoría (TDC)',
-      'TDCN' => 'Tarjeta de crédito (TDCN)',
-      '3DS'  => 'Tarjeta de crédito 3DS (3DS)',
-      'OCP'  => 'One click payment (OCP)',
-      'VS'   => 'Visa (VS)',
-      'MC'   => 'Mastercard (MC)',
-      'DC'   => 'Diners Club (DC)',
-      'AM'   => 'American Express (AM)',
-      'COD'  => 'Codensa (COD)',
-      'EPM'  => 'EPM (EPM)',
-      'TY'   => 'Tuya (TY)',
+      'TDC'   => 'Toda la categoría (TDC)',
+      'TDCN'  => 'Tarjeta de crédito (TDCN)',
+      '3DS'   => 'Tarjeta de crédito 3DS (3DS)',
+      '3DSVS' => '3DS Visa (3DSVS)',
+      '3DSMC' => '3DS Mastercard (3DSMC)',
+      'OCP'   => 'One click payment (OCP)',
     ],
     'Cuentas de ahorro y/o corriente (ACH)' => [
       'ACH' => 'Toda la categoría (ACH)',
@@ -1192,18 +1187,15 @@ function davipay_scs_field_methods_disable()
     ],
     'Efectivo (CASH)' => [
       'CASH' => 'Toda la categoría (CASH)',
-      'EF'   => 'Efecty (EF)',
-      'GA'   => 'Gana (GA)',
-      'PR'   => 'Punto Red (PR)',
-      'RS'   => 'Red Servi (RS)',
-      'SR'   => 'Sured (SR)',
     ],
     'Billeteras Digitales (WLL)' => [
-      'WLL' => 'Toda la categoría (WLL)',
-      'DP'  => 'Daviplata (DP)',
+      'WLL'  => 'Toda la categoría (WLL)',
+      'DP'   => 'Daviplata (DP)',
+      'GPAY' => 'Google Pay (GPAY)',
+      'APP'  => 'Apple Pay (APP)',
+      'CTP'  => 'Click to Pay (CTP)',
     ],
-    'Puntos / Bonos redimibles (PBR)' => [
-      'PBR' => 'Toda la categoría (PBR)',
+    'Puntos / Bonos redimibles (PBR / PCO)' => [
       'MPD' => 'Davipuntos (MPD)',
       'PCO' => 'Puntos Colombia (PCO)',
     ],
@@ -1212,8 +1204,16 @@ function davipay_scs_field_methods_disable()
       'PP' => 'PayPal (PP)',
       'SP' => 'SafetyPay (SP)',
     ],
-    'Productos Davivienda (PDD)' => [
-      'PDD' => 'Toda la categoría (PDD)',
+    'Productos Davivienda y Otros' => [
+      'PDD'    => 'Productos Davivienda (PDD)',
+      'CAPD'   => 'CAPD (CAPD)',
+      'CRYP'   => 'Criptomonedas (CRYP)',
+      'CCO'    => 'CCO (CCO)',
+      'FMF'    => 'FMF (FMF)',
+      'MPM'    => 'MPM (MPM)',
+      'RRF'    => 'RRF (RRF)',
+      'CDV'    => 'CDV (CDV)',
+      'OTHERS' => 'Otros (OTHERS)',
     ],
   ];
 
