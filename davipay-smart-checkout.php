@@ -35,6 +35,9 @@ function davipay_scs_check_github_update($transient)
     return $transient;
 
   $plugin_slug = plugin_basename(__FILE__);
+  if (!empty($_GET['force-check'])) {
+    delete_transient('davipay_scs_github_main_info');
+  }
   $remote_info = get_transient('davipay_scs_github_main_info');
 
   if ($remote_info === false) {

@@ -351,6 +351,7 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isLoading) return;
       setMsg("", "");
 
       const value = amount ? parseLocaleFloat(amount.value) : 0;
