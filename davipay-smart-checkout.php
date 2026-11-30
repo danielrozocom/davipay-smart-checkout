@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Davipay Smart Checkout
  * Description: Shortcode + UI + Davipay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.72
+ * Version: 1.3.73
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.72');
+define('DAVIPAY_SCS_VERSION', '1.3.73');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1287,6 +1287,17 @@ function davipay_scs_field_methods_disable()
 
         cat.addEventListener('change', function() {
           syncChildren(cat.checked);
+        });
+
+        children.forEach(function(ch) {
+          ch.addEventListener('change', function() {
+            if (!ch.checked) {
+              cat.checked = false;
+            } else {
+              var allChecked = Array.prototype.every.call(children, function(c) { return c.checked; });
+              if (allChecked) cat.checked = true;
+            }
+          });
         });
       });
     })();
