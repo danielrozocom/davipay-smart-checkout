@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Davipay Smart Checkout
  * Description: Shortcode + UI + Davipay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.84
+ * Version: 1.3.85
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.84');
+define('DAVIPAY_SCS_VERSION', '1.3.85');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1582,6 +1582,10 @@ add_shortcode('davipay_response', function () {
             $reason = trim((string) $data['x_response_reason_text']);
             if (function_exists('mb_substr') && function_exists('mb_strtolower') && function_exists('mb_strtoupper')) {
               $reason = mb_strtoupper(mb_substr($reason, 0, 1, 'UTF-8'), 'UTF-8') . mb_strtolower(mb_substr($reason, 1, null, 'UTF-8'), 'UTF-8');
+            }
+            $brands = ['Gana', 'Efecty', 'Daviplata', 'PSE', 'Baloto', 'Sured', 'Punto Red', 'Red Servi', 'Bancolombia', 'Davivienda', 'PayPal', 'SafetyPay'];
+            foreach ($brands as $brand) {
+              $reason = preg_replace('/\b' . preg_quote($brand, '/') . '\b/iu', $brand, $reason);
             }
             $rows[] = ['Detalle', $reason, '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'];
           }
