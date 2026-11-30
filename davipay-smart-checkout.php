@@ -1216,12 +1216,15 @@ function davipay_scs_field_methods_disable()
     ],
   ];
 
-  foreach ($groups as $group_label => $methods) : ?>
-    <div style="margin-bottom:12px;">
+  foreach ($groups as $group_label => $methods) :
+    $first_key = array_key_first($methods); ?>
+    <div data-davipay-group="1" style="margin-bottom:12px;">
       <strong style="display:block;margin-bottom:4px;"><?php echo esc_html($group_label); ?></strong>
-      <?php foreach ($methods as $code => $label) : ?>
+      <?php foreach ($methods as $code => $label) :
+        $is_cat = ($code === $first_key); ?>
         <label style="display:inline-block;margin-right:14px;margin-bottom:4px;">
           <input type="checkbox"
+            <?php echo $is_cat ? 'data-davipay-cat="1"' : 'data-davipay-child="1"'; ?>
             name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[methods_disable][]"
             value="<?php echo esc_attr($code); ?>"
             <?php checked(in_array($code, $disabled, true)); ?> />
@@ -1230,6 +1233,27 @@ function davipay_scs_field_methods_disable()
       <?php endforeach; ?>
     </div>
   <?php endforeach; ?>
+  <script>
+    (function() {
+      document.querySelectorAll('[data-davipay-group="1"]').forEach(function(group) {
+        var cat = group.querySelector('[data-davipay-cat="1"]');
+        var children = group.querySelectorAll('[data-davipay-child="1"]');
+        if (!cat || !children.length) return;
+
+        function syncChildren(checked) {
+          children.forEach(function(ch) { ch.checked = checked; });
+        }
+
+        if (cat.checked) {
+          syncChildren(true);
+        }
+
+        cat.addEventListener('change', function() {
+          syncChildren(cat.checked);
+        });
+      });
+    })();
+  </script>
   <p class="description">
     Opcional. Marca las categorías o medios de pago específicos que deseas ocultar en el checkout (se envía como <code>methodsDisable</code> a Davipay).
   </p>
