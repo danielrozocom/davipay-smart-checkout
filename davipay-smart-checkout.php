@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Davipay Smart Checkout
  * Description: Shortcode + UI + Davipay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.74
+ * Version: 1.3.76
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.74');
+define('DAVIPAY_SCS_VERSION', '1.3.76');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1226,7 +1226,9 @@ function davipay_scs_field_methods_disable()
     [
       'label' => 'Efectivo (CASH)',
       'code'  => 'CASH',
-      'items' => [],
+      'items' => [
+        'RRF' => 'Recaudo Referenciado (RRF)',
+      ],
     ],
     [
       'label' => 'Billeteras Digitales (WLL)',
@@ -1264,7 +1266,6 @@ function davipay_scs_field_methods_disable()
         'CCO'    => 'CCO (CCO)',
         'FMF'    => 'FMF (FMF)',
         'MPM'    => 'MPM (MPM)',
-        'RRF'    => 'RRF (RRF)',
         'CDV'    => 'CDV (CDV)',
         'OTHERS' => 'Otros (OTHERS)',
       ],
