@@ -336,6 +336,7 @@ function davipay_scs_defaults()
     'payment_name' => 'Pago',
     'payment_description' => 'Pago en {site_name}',
     'url_response' => '', // Nuevo campo para URL de respuesta
+    'methods_disable' => [], // Códigos de medios de pago a deshabilitar (ej: CASH, PSE, DP)
 
     'default_currency' => 'COP', // COP | USD
     'show_currency' => 1,        // 1 | 0
@@ -535,6 +536,7 @@ add_action('admin_init', function () {
   add_settings_field('payment_name', 'Nombre del pago', 'davipay_scs_field_payment_name', 'davipay-smart-checkout', 'davipay_scs_main');
   add_settings_field('payment_description', 'Descripción del pago', 'davipay_scs_field_payment_description', 'davipay-smart-checkout', 'davipay_scs_main');
   add_settings_field('url_response', 'URL de Respuesta', 'davipay_scs_field_url_response', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('methods_disable', 'Medios de pago deshabilitados', 'davipay_scs_field_methods_disable', 'davipay-smart-checkout', 'davipay_scs_main');
 
   // Divisa y límites
   add_settings_field('default_currency', 'Divisa por defecto', 'davipay_scs_field_currency', 'davipay-smart-checkout', 'davipay_scs_main');
@@ -594,6 +596,17 @@ function davipay_scs_sanitize_settings($input)
   $out['default_currency'] = in_array($currency, ['COP', 'USD'], true) ? $currency : $d['default_currency'];
 
   $out['show_currency'] = isset($input['show_currency']) ? 1 : 0;
+
+  $methods_disable = [];
+  if (!empty($input['methods_disable']) && is_array($input['methods_disable'])) {
+    foreach ($input['methods_disable'] as $m) {
+      $code = strtoupper(preg_replace('/[^A-Za-z0-9_]/', '', sanitize_text_field($m)));
+      if ($code !== '') {
+        $methods_disable[] = $code;
+      }
+    }
+  }
+  $out['methods_disable'] = array_values(array_unique($methods_disable));
 
   // Limits
   $cop_min_raw = isset($input['cop_min']) ? sanitize_text_field($input['cop_min']) : '';
@@ -1146,6 +1159,31 @@ function davipay_scs_field_url_response()
   <p class="description">
     Opcional. URL a la que se redirige al usuario después del pago. <br>
     Si se deja vacío, se usará la misma página donde está el botón.
+  </p>
+<?php }
+
+function davipay_scs_field_methods_disable()
+{
+  $s = davipay_scs_get_settings();
+  $disabled = is_array($s['methods_disable'] ?? null) ? $s['methods_disable'] : [];
+  $methods = [
+    'TDC'  => 'Tarjeta de crédito / débito (TDC)',
+    'PSE'  => 'PSE (PSE)',
+    'CASH' => 'Efectivo (CASH)',
+    'DP'   => 'Daviplata (DP)',
+    'SP'   => 'SafetyPay / Otros (SP)',
+  ];
+  foreach ($methods as $code => $label) : ?>
+    <label style="display:block;margin-bottom:6px;">
+      <input type="checkbox"
+        name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[methods_disable][]"
+        value="<?php echo esc_attr($code); ?>"
+        <?php checked(in_array($code, $disabled, true)); ?> />
+      <?php echo esc_html($label); ?>
+    </label>
+  <?php endforeach; ?>
+  <p class="description">
+    Opcional. Marca los medios de pago que deseas ocultar en el checkout (se envía como <code>methodsDisable</code> a Davipay).
   </p>
 <?php }
 

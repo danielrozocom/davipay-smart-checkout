@@ -86,6 +86,10 @@ class Davipay_SCS_Ajax_Handler
       'test'             => (string) $s['test'] === '1',
     ];
 
+    if (!empty($s['methods_disable']) && is_array($s['methods_disable'])) {
+      $payload['methodsDisable'] = array_values($s['methods_disable']);
+    }
+
     $session_id = $this->gateway->create_session($token, $payload);
     if (is_wp_error($session_id)) {
       wp_send_json_error(['message' => $session_id->get_error_message()], 400);
