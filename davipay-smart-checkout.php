@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Davipay Smart Checkout
  * Description: Shortcode + UI + Davipay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.73
+ * Version: 1.3.74
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.73');
+define('DAVIPAY_SCS_VERSION', '1.3.74');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1021,8 +1021,10 @@ function davipay_scs_field_limits()
 {
   $s = davipay_scs_get_settings();
   $key = esc_attr(DAVIPAY_SCS_OPT_KEY);
+  $trm_data = davipay_scs_get_trm_today();
+  $trm = floatval(($trm_data['trm'] ?? 0) > 0 ? $trm_data['trm'] : 4000);
   ?>
-  <div class="davipay-sc-limits-container" style="max-width: 600px; background: #fafafa; border: 1px solid #e4e4e7; padding: 16px; border-radius: 8px;">
+  <div class="davipay-sc-limits-container" data-trm="<?php echo esc_attr($trm); ?>" style="max-width: 600px; background: #fafafa; border: 1px solid #e4e4e7; padding: 16px; border-radius: 8px;">
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 12px;">
       <div>
         <span style="font-size: 13px; font-weight: 600; color: #09090b; display: block; margin-bottom: 8px; border-bottom: 1px solid #e4e4e7; padding-bottom: 6px;">Pesos Colombianos (COP)</span>
@@ -1055,6 +1057,36 @@ function davipay_scs_field_limits()
       COP siempre editable. USD se calcula automáticamente desde COP usando la TRM del día.
     </p>
   </div>
+  <script>
+    (function() {
+      var box = document.querySelector('.davipay-sc-limits-container');
+      if (!box) return;
+      var trm = parseFloat(box.getAttribute('data-trm')) || 4000;
+      var copMin = box.querySelector('input[name$="[cop_min]"]');
+      var copMax = box.querySelector('input[name$="[cop_max]"]');
+      var usdMin = box.querySelector('input[name$="[usd_min]"]');
+      var usdMax = box.querySelector('input[name$="[usd_max]"]');
+
+      function parseCop(val) {
+        var clean = String(val || '').replace(/[^0-9]/g, '');
+        return clean ? parseFloat(clean) : 0;
+      }
+
+      function syncUsd(copInput, usdInput) {
+        if (!copInput || !usdInput || trm <= 0) return;
+        var cop = parseCop(copInput.value);
+        var usd = cop / trm;
+        usdInput.value = usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      if (copMin && usdMin) {
+        copMin.addEventListener('input', function() { syncUsd(copMin, usdMin); });
+      }
+      if (copMax && usdMax) {
+        copMax.addEventListener('input', function() { syncUsd(copMax, usdMax); });
+      }
+    })();
+  </script>
 <?php }
 
 /** Front assets (enqueue from shortcode to work with Elementor/caches) */
