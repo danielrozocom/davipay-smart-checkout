@@ -67,7 +67,7 @@ class Davipay_SCS_Ajax_Handler
     $public  = $s['davipay_public_key'] ?? '';
     $private = $s['davipay_private_key'] ?? '';
     if (!$public || !$private) {
-      wp_send_json_error(['message' => 'Faltan credenciales DaviPay. Ve a Settings → DaviPay Smart Checkout y configúralas.'], 500);
+      wp_send_json_error(['message' => 'Faltan credenciales Davipay. Ve a Settings → Davipay Smart Checkout y configúralas.'], 500);
     }
 
     $token = $this->gateway->get_token($public, $private);
@@ -77,7 +77,7 @@ class Davipay_SCS_Ajax_Handler
 
     $payload = [
       'checkout_version' => '2',
-      'name'             => !empty($s['payment_name']) ? $s['payment_name'] : 'Pago en WordPress',
+      'name'             => !empty($s['payment_name']) ? $s['payment_name'] : 'Pago',
       'description'      => davipay_scs_render_payment_description($s, $amount, $currency, isset($_POST['page_title']) ? sanitize_text_field($_POST['page_title']) : ''),
       'currency'         => $currency,
       'amount'           => $amount,

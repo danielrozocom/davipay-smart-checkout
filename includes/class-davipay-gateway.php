@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * DaviPay Apify v2 gateway implementation.
+ * Davipay Apify v2 gateway implementation.
  */
 class Davipay_SCS_Gateway implements Davipay_SCS_Payment_Gateway_Interface
 {

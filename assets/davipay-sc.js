@@ -435,17 +435,17 @@
 
         const isTest = String(window.DAVIPAY_SC.test) === "1";
 
-        console.log("DaviPay SC Config:", { sessionId, mode, test: isTest });
+        console.log("Davipay SC Config:", { sessionId, mode, test: isTest });
         console.log("sessionId type:", typeof sessionId, "value:", sessionId);
 
-        // According to official DaviPay docs, configure() expects a plain object with sessionId, type, test
+        // According to official Davipay docs, configure() expects a plain object with sessionId, type, test
         const checkout = window.ePayco.checkout.configure({
           sessionId: sessionId,
           type: mode,
           test: isTest,
         });
 
-        // Official DaviPay API uses setHooks() for event handling
+        // Official Davipay API uses setHooks() for event handling
         checkout.setHooks({
           onCreated: (data) => {
             console.log("Checkout creado:", data);

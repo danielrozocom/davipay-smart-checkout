@@ -1,16 +1,16 @@
-# DaviPay Smart Checkout
+# Davipay Smart Checkout
 
-Plugin de WordPress para integrar el **DaviPay Smart Checkout v2** mediante `sessionId` (API Apify). Panel de ajustes completo, compatible con Elementor y optimizado para móvil.
+Plugin de WordPress para integrar el **Davipay Smart Checkout v2** mediante `sessionId` (API Apify). Panel de ajustes completo, compatible con Elementor y optimizado para móvil.
 
 ---
 
 ## 🚀 Características
 
 - Shortcode `[davipay_smart_checkout]` para insertar el formulario de pago en cualquier página o widget de Elementor.
-- Panel de ajustes en **Ajustes > DaviPay Smart Checkout**.
+- Panel de ajustes en **Ajustes > Davipay Smart Checkout**.
 - Soporte de dos modos de checkout:
   - **In-site (onpage)**: se abre dentro de tu página.
-  - **Externo (standard)**: redirige al usuario a la pasarela de DaviPay.
+  - **Externo (standard)**: redirige al usuario a la pasarela de Davipay.
 - En **móvil, siempre usa el modo standard** automáticamente para evitar problemas de zoom.
 - **Límites de monto** configurables por divisa (COP y USD).
   - COP con formato de miles automático (`5.000`, `50.000`…).
@@ -22,7 +22,7 @@ Plugin de WordPress para integrar el **DaviPay Smart Checkout v2** mediante `ses
 - Color del botón personalizable con color picker de WordPress.
 - Soporte de fuentes: Google Fonts (selector de presets) o fuente personalizada por URL.
 - Compatible con **Cloudflare Rocket Loader**, **Autoptimize**, **LiteSpeed Cache**, **WP Rocket**.
-- Código limpio, sin dependencias de terceros (aparte de DaviPay).
+- Código limpio, sin dependencias de terceros (aparte de Davipay).
 
 ---
 
@@ -32,7 +32,7 @@ Plugin de WordPress para integrar el **DaviPay Smart Checkout v2** mediante `ses
 2. En tu panel de WordPress, ve a **Plugins > Añadir nuevo > Subir plugin**.
 3. Selecciona el archivo ZIP y haz clic en **Instalar ahora**.
 4. Activa el plugin.
-5. Ve a **Ajustes > DaviPay Smart Checkout** y configura tus credenciales de DaviPay (**Public Key** y **Private Key**).
+5. Ve a **Ajustes > Davipay Smart Checkout** y configura tus credenciales de Davipay (**Public Key** y **Private Key**).
 
 ---
 
@@ -40,12 +40,12 @@ Plugin de WordPress para integrar el **DaviPay Smart Checkout v2** mediante `ses
 
 | Campo                        | Descripción                                                                 |
 |------------------------------|-----------------------------------------------------------------------------|
-| Public Key                   | Llave pública de tu cuenta DaviPay.                                          |
-| Private Key                  | Llave privada de tu cuenta DaviPay (solo se usa en el servidor).             |
+| Public Key                   | Llave pública de tu cuenta Davipay.                                          |
+| Private Key                  | Llave privada de tu cuenta Davipay (solo se usa en el servidor).             |
 | Entorno                      | **Pruebas** (sandbox) o **Producción**.                                     |
 | Modo (desktop)               | `In-site (onpage)` o `Externo (standard)`.                                  |
 | Texto del botón              | El texto que aparece en el botón de pago.                                   |
-| Nombre del pago              | Nombre que se envía a DaviPay como `name`.                                   |
+| Nombre del pago              | Nombre que se envía a Davipay como `name`.                                   |
 | Descripción del pago         | Plantilla de descripción. Variables: `{site_name}`, `{amount}`, `{currency}`, `{date}`, `{page_title}`. |
 | URL de Respuesta             | Redirección al finalizar el pago. Si se deja vacío, usa la página actual.   |
 | Divisa por defecto           | `COP` o `USD`.                                                              |
@@ -120,7 +120,7 @@ davipay-smart-checkout/
 
 ### v1.1.6
 - Formato automático de miles (puntos) al digitar el monto.
-- Valor enviado a DaviPay como número limpio.
+- Valor enviado a Davipay como número limpio.
 
 ### v1.1.4
 - Agregada opción "URL de Respuesta" en los ajustes.
@@ -134,7 +134,7 @@ davipay-smart-checkout/
 
 ## 🔒 Seguridad
 
-- La **Private Key** solo se utiliza en el servidor (PHP) para autenticar contra la API de DaviPay. Nunca se expone al navegador.
+- La **Private Key** solo se utiliza en el servidor (PHP) para autenticar contra la API de Davipay. Nunca se expone al navegador.
 - Todos los inputs del admin están sanitizados con las funciones estándar de WordPress (`sanitize_text_field`, `esc_url_raw`, `floatval`, etc.).
 - El nonce de WordPress protege el endpoint AJAX contra solicitudes no autorizadas.
 

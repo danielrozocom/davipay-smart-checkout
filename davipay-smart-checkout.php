@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: DaviPay Smart Checkout
- * Description: Shortcode + UI + DaviPay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
+ * Plugin Name: Davipay Smart Checkout
+ * Description: Shortcode + UI + Davipay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
  * Version: 1.3.66
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
@@ -173,9 +173,9 @@ function davipay_scs_manual_update_notice()
   $slug = plugin_basename(__FILE__);
   if (!empty($transient->response[$slug])) {
     $new_ver = esc_html($transient->response[$slug]->new_version);
-    echo '<div class="notice notice-info is-dismissible"><p><strong>DaviPay Smart Checkout:</strong> Hay una nueva versión disponible (v' . $new_ver . ').</p></div>';
+    echo '<div class="notice notice-info is-dismissible"><p><strong>Davipay Smart Checkout:</strong> Hay una nueva versión disponible (v' . $new_ver . ').</p></div>';
   } else {
-    echo '<div class="notice notice-success is-dismissible"><p><strong>DaviPay Smart Checkout:</strong> Ya tienes la última versión instalada (v' . esc_html(DAVIPAY_SCS_VERSION) . ').</p></div>';
+    echo '<div class="notice notice-success is-dismissible"><p><strong>Davipay Smart Checkout:</strong> Ya tienes la última versión instalada (v' . esc_html(DAVIPAY_SCS_VERSION) . ').</p></div>';
   }
 }
 
@@ -219,7 +219,7 @@ function davipay_scs_plugin_info($res, $action, $args)
   $zip_url = $latest_tag ? $latest_tag['zipball_url'] : '';
 
   return (object) [
-    'name'          => 'DaviPay Smart Checkout',
+    'name'          => 'Davipay Smart Checkout',
     'slug'          => 'davipay-smart-checkout',
     'version'       => $version,
     'author'        => '<a href="https://danielrozo.com/">Daniel Rozo</a>',
@@ -228,7 +228,7 @@ function davipay_scs_plugin_info($res, $action, $args)
     'tested'        => '6.8',
     'requires_php'  => '7.4',
     'sections'      => [
-      'description' => 'Plugin para integrar DaviPay Smart Checkout v2 en WordPress.',
+      'description' => 'Plugin para integrar Davipay Smart Checkout v2 en WordPress.',
       'changelog'   => 'Ver historial de cambios en GitHub: https://github.com/' . DAVIPAY_SCS_GITHUB_REPO . '/blob/main/readme.txt',
     ],
     'download_link' => $zip_url,
@@ -329,11 +329,11 @@ function davipay_scs_defaults()
   return [
     'mode' => 'onpage',          // desktop: onpage | standard
     'test' => 1,                 // 1 | 0
-    'button_text' => 'Pagar con DaviPay',
+    'button_text' => 'Pagar con Davipay',
     'button_style' => 'simple',
 
-    // Pago (payload a DaviPay)
-    'payment_name' => 'Pago en WordPress',
+    // Pago (payload a Davipay)
+    'payment_name' => 'Pago',
     'payment_description' => 'Pago en {site_name}',
     'url_response' => '', // Nuevo campo para URL de respuesta
 
@@ -342,7 +342,7 @@ function davipay_scs_defaults()
 
     'primary_color' => '#0d6efd',
 
-    // DaviPay keys (configured in admin)
+    // Davipay keys (configured in admin)
     'davipay_public_key' => '',
     'davipay_private_key' => '',
 
@@ -388,7 +388,7 @@ function davipay_scs_get_settings()
 
 /** Admin settings page */
 add_action('admin_enqueue_scripts', function ($hook) {
-  // Only on Settings -> DaviPay Smart Checkout
+  // Only on Settings -> Davipay Smart Checkout
   if ($hook !== 'settings_page_davipay-smart-checkout')
     return;
   wp_enqueue_style('wp-color-picker');
@@ -399,8 +399,8 @@ add_action('admin_enqueue_scripts', function ($hook) {
 
 add_action('admin_menu', function () {
   add_options_page(
-    'DaviPay Smart Checkout',
-    'DaviPay Smart Checkout',
+    'Davipay Smart Checkout',
+    'Davipay Smart Checkout',
     'manage_options',
     'davipay-smart-checkout',
     'davipay_scs_render_settings_page'
@@ -522,7 +522,7 @@ add_action('admin_init', function () {
   );
 
   // Credenciales y entorno
-  add_settings_field('davipay_keys', 'Credenciales DaviPay', 'davipay_scs_field_davipay_keys', 'davipay-smart-checkout', 'davipay_scs_main');
+  add_settings_field('davipay_keys', 'Credenciales Davipay', 'davipay_scs_field_davipay_keys', 'davipay-smart-checkout', 'davipay_scs_main');
   add_settings_field('test', 'Entorno', 'davipay_scs_field_test', 'davipay-smart-checkout', 'davipay_scs_main');
   add_settings_field('mode', 'Modo (desktop)', 'davipay_scs_field_mode', 'davipay-smart-checkout', 'davipay_scs_main');
 
@@ -635,7 +635,7 @@ function davipay_scs_render_settings_page()
   <div class="wrap davipay-sc-admin-wrap">
     <div class="davipay-sc-admin-header">
       <div class="davipay-sc-admin-header-brand">
-        <img src="https://www.davipay.com/wp-content/uploads/header/davipay-logo-fondo-negro.svg" alt="DaviPay" />
+        <img src="https://www.davipay.com/wp-content/uploads/header/davipay-logo-fondo-negro.svg" alt="Davipay" />
         <h1>Smart Checkout</h1>
       </div>
       <span class="davipay-sc-pill">v<?php echo esc_html(DAVIPAY_SCS_VERSION); ?></span>
@@ -692,7 +692,7 @@ function davipay_scs_render_settings_page()
     if (is_array($tx_list) && !empty($tx_list)): ?>
       <div class="davipay-sc-card" style="margin-top:24px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
-          <h2 style="margin:0;">Últimas transacciones (API DaviPay)</h2>
+          <h2 style="margin:0;">Últimas transacciones (API Davipay)</h2>
           <a href="<?php echo esc_url(add_query_arg('davipay_refresh_tx', '1') . '#transactions'); ?>" class="button button-secondary">Actualizar</a>
         </div>
         <div style="overflow-x:auto;">
@@ -717,7 +717,7 @@ function davipay_scs_render_settings_page()
                 $cur_val = strtoupper((string) ($tx['currency'] ?? 'COP'));
                 $fmt_amt = is_numeric($amt_val) ? '$' . number_format((float) $amt_val, $cur_val === 'USD' ? 2 : 0, ',', '.') . ' ' . $cur_val : ($amt_val . ' ' . $cur_val);
                 $st_val  = $tx['status'] ?? ($tx['response'] ?? 'Desconocido');
-                $met_val = $tx['paymentMethod'] ?? ($tx['franchise'] ?? 'DaviPay');
+                $met_val = $tx['paymentMethod'] ?? ($tx['franchise'] ?? 'Davipay');
                 $dt_val  = $tx['transactionDate'] ?? ($tx['date'] ?? '');
                 $fmt_dt  = $dt_val;
                 if ($dt_val) {
@@ -748,7 +748,7 @@ function davipay_scs_render_settings_page()
                   <td style="padding:10px 8px;color:#52525b;"><?php echo esc_html($met_val); ?></td>
                   <td style="padding:10px 8px;color:#71717a;"><?php echo esc_html($fmt_dt); ?></td>
                   <td style="padding:10px 8px;white-space:nowrap;">
-                    <a href="<?php echo esc_url($davipay_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;">DaviPay ↗</a>
+                    <a href="<?php echo esc_url($davipay_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;">Davipay ↗</a>
                     <a href="<?php echo esc_url($receipt_url); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary" style="height:28px;line-height:26px;padding:0 10px;font-size:12px;margin-left:4px;">Comprobante</a>
                   </td>
                 </tr>
@@ -759,7 +759,7 @@ function davipay_scs_render_settings_page()
       </div>
     <?php else: ?>
       <div class="davipay-sc-card">
-        <p style="margin:0;color:#71717a;font-size:13px;">No hay transacciones recientes o faltan las credenciales DaviPay.</p>
+        <p style="margin:0;color:#71717a;font-size:13px;">No hay transacciones recientes o faltan las credenciales Davipay.</p>
       </div>
     <?php endif; ?>
     </div>
@@ -891,7 +891,7 @@ function davipay_scs_field_button()
   $img_options = davipay_scs_button_image_options(); ?>
   <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_text]"
     value="<?php echo esc_attr($s['button_text']); ?>"
-    oninput="var p=document.getElementById('davipay-sc-btn-preview');if(p)p.textContent=this.value||'Pagar con DaviPay';" />
+    oninput="var p=document.getElementById('davipay-sc-btn-preview');if(p)p.textContent=this.value||'Pagar con Davipay';" />
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:14px;max-width:720px;">
     <label style="display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;cursor:pointer;">
       <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#09090b;">
@@ -903,7 +903,7 @@ function davipay_scs_field_button()
       </span>
     </label>
     <?php foreach ($img_options as $key => $url):
-      $label = $key === 'davipay_svg' ? 'Oficial DaviPay (SVG)' : 'Estilo ' . strtoupper($key); ?>
+      $label = $key === 'davipay_svg' ? 'Oficial Davipay (SVG)' : 'Estilo ' . strtoupper($key); ?>
       <label style="display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;cursor:pointer;">
         <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#09090b;">
           <input type="radio" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[button_style]" value="<?php echo esc_attr($key); ?>" <?php checked($s['button_style'], $key); ?> />
@@ -1071,7 +1071,7 @@ function davipay_scs_enqueue_front_assets()
 
   wp_enqueue_style('davipay-sc', plugins_url('assets/davipay-sc.css', __FILE__), [], DAVIPAY_SCS_VERSION);
 
-  // DaviPay checkout library (load early for guest caches/optimizers)
+  // Davipay checkout library (load early for guest caches/optimizers)
   wp_enqueue_script('davipay-checkout-v2', 'https://checkout.epayco.co/checkout-v2.js', [], null, false);
 
   // Our script (keeps a fallback loader, but prefers the enqueued library)
@@ -1104,7 +1104,7 @@ function davipay_scs_enqueue_front_assets()
 function davipay_scs_field_payment_name()
 {
   $s = davipay_scs_get_settings();
-  $val = $s['payment_name'] ?? 'Pago en WordPress';
+  $val = $s['payment_name'] ?? 'Pago';
   $preview = strtr($val, [
     '{site_name}'  => get_bloginfo('name'),
     '{amount}'     => '50000',
@@ -1115,7 +1115,7 @@ function davipay_scs_field_payment_name()
   <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[payment_name]"
     value="<?php echo esc_attr($val); ?>" />
   <p class="description">
-    Se envía a DaviPay como <code>name</code>. Variables: <code>{site_name}</code>, <code>{amount}</code>,
+    Se envía a Davipay como <code>name</code>. Variables: <code>{site_name}</code>, <code>{amount}</code>,
     <code>{currency}</code>, <code>{date}</code>, <code>{page_title}</code>.
   </p>
   <div style="margin-top:8px;padding:8px 12px;border:1px solid #e4e4e7;border-radius:6px;background:#fafafa;font-size:12px;color:#52525b;max-width:420px;">
@@ -1130,7 +1130,7 @@ function davipay_scs_field_payment_description()
   <input type="text" class="regular-text" name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[payment_description]"
     value="<?php echo esc_attr($s['payment_description'] ?? 'Pago en {site_name}'); ?>" />
   <p class="description">
-    Se envía a DaviPay como <code>description</code>. Variables: <code>{site_name}</code>, <code>{amount}</code>,
+    Se envía a Davipay como <code>description</code>. Variables: <code>{site_name}</code>, <code>{amount}</code>,
     <code>{currency}</code>, <code>{date}</code>, <code>{page_title}</code>.
   </p>
   <div style="margin-top:8px;padding:8px 12px;border:1px solid #e4e4e7;border-radius:6px;background:#fafafa;font-size:12px;color:#52525b;max-width:420px;">
@@ -1249,7 +1249,7 @@ add_action('init', function () {
     'status'   => isset($_REQUEST['x_response']) ? sanitize_text_field(wp_unslash($_REQUEST['x_response'])) : 'Desconocido',
     'amount'   => isset($_REQUEST['x_amount']) ? sanitize_text_field(wp_unslash($_REQUEST['x_amount'])) : '',
     'currency' => isset($_REQUEST['x_currency_code']) ? sanitize_text_field(wp_unslash($_REQUEST['x_currency_code'])) : 'COP',
-    'method'   => isset($_REQUEST['x_franchise']) ? sanitize_text_field(wp_unslash($_REQUEST['x_franchise'])) : 'DaviPay',
+    'method'   => isset($_REQUEST['x_franchise']) ? sanitize_text_field(wp_unslash($_REQUEST['x_franchise'])) : 'Davipay',
     'date'     => isset($_REQUEST['x_transaction_date']) ? sanitize_text_field(wp_unslash($_REQUEST['x_transaction_date'])) : current_time('mysql'),
   ];
 
@@ -1436,7 +1436,7 @@ add_action('init', function () {
     'status'   => isset($_REQUEST['x_response']) ? sanitize_text_field(wp_unslash($_REQUEST['x_response'])) : 'Desconocido',
     'amount'   => isset($_REQUEST['x_amount']) ? sanitize_text_field(wp_unslash($_REQUEST['x_amount'])) : '',
     'currency' => isset($_REQUEST['x_currency_code']) ? sanitize_text_field(wp_unslash($_REQUEST['x_currency_code'])) : 'COP',
-    'method'   => isset($_REQUEST['x_franchise']) ? sanitize_text_field(wp_unslash($_REQUEST['x_franchise'])) : 'DaviPay',
+    'method'   => isset($_REQUEST['x_franchise']) ? sanitize_text_field(wp_unslash($_REQUEST['x_franchise'])) : 'Davipay',
     'date'     => isset($_REQUEST['x_transaction_date']) ? sanitize_text_field(wp_unslash($_REQUEST['x_transaction_date'])) : current_time('mysql'),
   ];
 

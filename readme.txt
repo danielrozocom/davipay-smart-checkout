@@ -1,4 +1,4 @@
-=== DaviPay Smart Checkout ===
+=== Davipay Smart Checkout ===
 Stable tag: 1.3.66
 
 Cambios:
@@ -35,7 +35,7 @@ Cambios:
 
 - v1.1.4: Agregada opción "URL de Respuesta" en los ajustes para redirigir al usuario a una página personalizada al finalizar el pago.
 
-- v1.1.6: Agregado formato automático de miles (puntos) al digitar el monto, enviando el valor como entero limpio a DaviPay.
+- v1.1.6: Agregado formato automático de miles (puntos) al digitar el monto, enviando el valor como entero limpio a Davipay.
 
 - v1.1.7: Corregida asociación de la llave pública en la inicialización del checkout.
 
@@ -59,8 +59,8 @@ Cambios:
 
 - v1.2.8: Fix definitivo: se reemplazó el Proxy por un objeto congelafo (Object.freeze) con prototipo nulo (Object.create(null)). Esto elimina por completo cualquier interferencia de prototype pollution de otros plugins/temas en la configuración del checkout.
 
-- v1.2.9: Fix de compatibilidad con checkout-v2.js: se agregó fallback para pasar sessionId directamente como string si configure(config) falla con "Expected a value of type never". Esto cubre cambios recientes en la API de DaviPay.
+- v1.2.9: Fix de compatibilidad con checkout-v2.js: se agregó fallback para pasar sessionId directamente como string si configure(config) falla con "Expected a value of type never". Esto cubre cambios recientes en la API de Davipay.
 
-- v1.3.0: Ajuste según documentación oficial de DaviPay Smart Checkout v2: configure() recibe un objeto plano con sessionId/type/test y los eventos se manejan con setHooks({ onCreated, onResponse, onErrors, onClosed }). Se eliminaron workarounds de prototype pollution y fallbacks innecesarios.
+- v1.3.0: Ajuste según documentación oficial de Davipay Smart Checkout v2: configure() recibe un objeto plano con sessionId/type/test y los eventos se manejan con setHooks({ onCreated, onResponse, onErrors, onClosed }). Se eliminaron workarounds de prototype pollution y fallbacks innecesarios.
 
 - v1.3.1: Fix crítico: se actualizó el versionado de assets (davipay-sc.js y admin) para usar DAVIPAY_SCS_VERSION en lugar de "3.8.2" hardcodeado. Esto evita que el navegador sirva una versión cacheada vieja del script tras actualizar el plugin.
