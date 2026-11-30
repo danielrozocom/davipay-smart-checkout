@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Davipay Smart Checkout
  * Description: Shortcode + UI + Davipay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.76
+ * Version: 1.3.78
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.76');
+define('DAVIPAY_SCS_VERSION', '1.3.78');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1212,6 +1212,7 @@ function davipay_scs_field_methods_disable()
         '3DSVS' => '3DS Visa (3DSVS)',
         '3DSMC' => '3DS Mastercard (3DSMC)',
         'OCP'   => 'One click payment (OCP)',
+        'FMF'   => 'Tarjeta Mefía (FMF)',
       ],
     ],
     [
@@ -1244,7 +1245,7 @@ function davipay_scs_field_methods_disable()
       'label' => 'Puntos / Bonos redimibles',
       'code'  => '',
       'items' => [
-        'MPD' => 'Davipuntos (MPD)',
+        'MPD' => 'Puntos y Crédito Davivienda (MPD)',
         'PCO' => 'Puntos Colombia (PCO)',
       ],
     ],
@@ -1264,9 +1265,8 @@ function davipay_scs_field_methods_disable()
         'CAPD'   => 'CAPD (CAPD)',
         'CRYP'   => 'Criptomonedas (CRYP)',
         'CCO'    => 'CCO (CCO)',
-        'FMF'    => 'FMF (FMF)',
-        'MPM'    => 'MPM (MPM)',
-        'CDV'    => 'CDV (CDV)',
+        'MPM'    => 'Múltiples Medios de Pago 2TC (MPM)',
+        'CDV'    => 'Cuentas Davivienda (CDV)',
         'OTHERS' => 'Otros (OTHERS)',
       ],
     ],
