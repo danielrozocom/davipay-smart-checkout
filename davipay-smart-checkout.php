@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Davipay Smart Checkout
  * Description: Shortcode + UI + Davipay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.71
+ * Version: 1.3.72
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.71');
+define('DAVIPAY_SCS_VERSION', '1.3.72');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -1171,67 +1171,103 @@ function davipay_scs_field_methods_disable()
   $s = davipay_scs_get_settings();
   $disabled = is_array($s['methods_disable'] ?? null) ? $s['methods_disable'] : [];
   $groups = [
-    'Tarjeta de crédito y/o débito (TDC)' => [
-      'TDC'   => 'Toda la categoría (TDC)',
-      'TDCN'  => 'Tarjeta de crédito (TDCN)',
-      '3DS'   => 'Tarjeta de crédito 3DS (3DS)',
-      '3DSVS' => '3DS Visa (3DSVS)',
-      '3DSMC' => '3DS Mastercard (3DSMC)',
-      'OCP'   => 'One click payment (OCP)',
+    [
+      'label' => 'Tarjeta de crédito y/o débito (TDC)',
+      'code'  => 'TDC',
+      'items' => [
+        'TDCN'  => 'Tarjeta de crédito (TDCN)',
+        '3DS'   => 'Tarjeta de crédito 3DS (3DS)',
+        '3DSVS' => '3DS Visa (3DSVS)',
+        '3DSMC' => '3DS Mastercard (3DSMC)',
+        'OCP'   => 'One click payment (OCP)',
+      ],
     ],
-    'Cuentas de ahorro y/o corriente (ACH)' => [
-      'ACH' => 'Toda la categoría (ACH)',
-      'PSE' => 'PSE (PSE)',
-      'CAH' => 'Cuentas de ahorro (CAH)',
-      'BBC' => 'Botón Bancolombia (BBC)',
+    [
+      'label' => 'Cuentas de ahorro y/o corriente (ACH)',
+      'code'  => 'ACH',
+      'items' => [
+        'PSE' => 'PSE (PSE)',
+        'CAH' => 'Cuentas de ahorro (CAH)',
+        'BBC' => 'Botón Bancolombia (BBC)',
+      ],
     ],
-    'Efectivo (CASH)' => [
-      'CASH' => 'Toda la categoría (CASH)',
+    [
+      'label' => 'Efectivo (CASH)',
+      'code'  => 'CASH',
+      'items' => [],
     ],
-    'Billeteras Digitales (WLL)' => [
-      'WLL'  => 'Toda la categoría (WLL)',
-      'DP'   => 'Daviplata (DP)',
-      'GPAY' => 'Google Pay (GPAY)',
-      'APP'  => 'Apple Pay (APP)',
-      'CTP'  => 'Click to Pay (CTP)',
+    [
+      'label' => 'Billeteras Digitales (WLL)',
+      'code'  => 'WLL',
+      'items' => [
+        'DP'   => 'Daviplata (DP)',
+        'GPAY' => 'Google Pay (GPAY)',
+        'APP'  => 'Apple Pay (APP)',
+        'CTP'  => 'Click to Pay (CTP)',
+      ],
     ],
-    'Puntos / Bonos redimibles (PBR / PCO)' => [
-      'MPD' => 'Davipuntos (MPD)',
-      'PCO' => 'Puntos Colombia (PCO)',
+    [
+      'label' => 'Puntos / Bonos redimibles',
+      'code'  => '',
+      'items' => [
+        'MPD' => 'Davipuntos (MPD)',
+        'PCO' => 'Puntos Colombia (PCO)',
+      ],
     ],
-    'Métodos internacionales (MI)' => [
-      'MI' => 'Toda la categoría (MI)',
-      'PP' => 'PayPal (PP)',
-      'SP' => 'SafetyPay (SP)',
+    [
+      'label' => 'Métodos internacionales (MI)',
+      'code'  => 'MI',
+      'items' => [
+        'PP' => 'PayPal (PP)',
+        'SP' => 'SafetyPay (SP)',
+      ],
     ],
-    'Productos Davivienda y Otros' => [
-      'PDD'    => 'Productos Davivienda (PDD)',
-      'CAPD'   => 'CAPD (CAPD)',
-      'CRYP'   => 'Criptomonedas (CRYP)',
-      'CCO'    => 'CCO (CCO)',
-      'FMF'    => 'FMF (FMF)',
-      'MPM'    => 'MPM (MPM)',
-      'RRF'    => 'RRF (RRF)',
-      'CDV'    => 'CDV (CDV)',
-      'OTHERS' => 'Otros (OTHERS)',
+    [
+      'label' => 'Productos Davivienda y Otros',
+      'code'  => '',
+      'items' => [
+        'PDD'    => 'Productos Davivienda (PDD)',
+        'CAPD'   => 'CAPD (CAPD)',
+        'CRYP'   => 'Criptomonedas (CRYP)',
+        'CCO'    => 'CCO (CCO)',
+        'FMF'    => 'FMF (FMF)',
+        'MPM'    => 'MPM (MPM)',
+        'RRF'    => 'RRF (RRF)',
+        'CDV'    => 'CDV (CDV)',
+        'OTHERS' => 'Otros (OTHERS)',
+      ],
     ],
   ];
 
-  foreach ($groups as $group_label => $methods) :
-    $first_key = array_key_first($methods); ?>
+  foreach ($groups as $group) : ?>
     <div data-davipay-group="1" style="margin-bottom:12px;">
-      <strong style="display:block;margin-bottom:4px;"><?php echo esc_html($group_label); ?></strong>
-      <?php foreach ($methods as $code => $label) :
-        $is_cat = ($code === $first_key); ?>
-        <label style="display:inline-block;margin-right:14px;margin-bottom:4px;">
+      <?php if (!empty($group['code'])) : ?>
+        <label style="display:block;font-weight:600;margin-bottom:4px;">
           <input type="checkbox"
-            <?php echo $is_cat ? 'data-davipay-cat="1"' : 'data-davipay-child="1"'; ?>
+            data-davipay-cat="1"
             name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[methods_disable][]"
-            value="<?php echo esc_attr($code); ?>"
-            <?php checked(in_array($code, $disabled, true)); ?> />
-          <?php echo esc_html($label); ?>
+            value="<?php echo esc_attr($group['code']); ?>"
+            <?php checked(in_array($group['code'], $disabled, true)); ?> />
+          <?php echo esc_html($group['label']); ?>
         </label>
-      <?php endforeach; ?>
+      <?php else : ?>
+        <strong style="display:block;margin-bottom:4px;"><?php echo esc_html($group['label']); ?></strong>
+      <?php endif; ?>
+
+      <?php if (!empty($group['items'])) : ?>
+        <div style="<?php echo !empty($group['code']) ? 'margin-left:20px;' : ''; ?>">
+          <?php foreach ($group['items'] as $code => $label) : ?>
+            <label style="display:inline-block;margin-right:14px;margin-bottom:4px;">
+              <input type="checkbox"
+                data-davipay-child="1"
+                name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[methods_disable][]"
+                value="<?php echo esc_attr($code); ?>"
+                <?php checked(in_array($code, $disabled, true)); ?> />
+              <?php echo esc_html($label); ?>
+            </label>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
     </div>
   <?php endforeach; ?>
   <script>
