@@ -72,7 +72,7 @@ class Davipay_SCS_Ajax_Handler
 
     $token = $this->gateway->get_token($public, $private);
     if (is_wp_error($token)) {
-      wp_send_json_error(['message' => $token->get_error_message()], 502);
+      wp_send_json_error(['message' => $token->get_error_message()], 400);
     }
 
     $payload = [
@@ -88,7 +88,7 @@ class Davipay_SCS_Ajax_Handler
 
     $session_id = $this->gateway->create_session($token, $payload);
     if (is_wp_error($session_id)) {
-      wp_send_json_error(['message' => $session_id->get_error_message()], 502);
+      wp_send_json_error(['message' => $session_id->get_error_message()], 400);
     }
 
     wp_send_json_success(['sessionId' => $session_id]);
