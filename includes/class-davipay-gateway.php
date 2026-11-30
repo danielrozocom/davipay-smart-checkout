@@ -75,7 +75,11 @@ class Davipay_SCS_Gateway implements Davipay_SCS_Payment_Gateway_Interface
     $session_id = $json['data']['sessionId'] ?? null;
     if (!$session_id) {
       $detail = $json['textResponse'] ?? $json['message'] ?? $json['data']['error'] ?? $body;
-      return new WP_Error('davipay_no_session', 'No sessionId returned: ' . (is_string($detail) ? $detail : wp_json_encode($detail)));
+      $msg = 'No sessionId returned: ' . (is_string($detail) ? $detail : wp_json_encode($detail));
+      if (!empty($json['data'])) {
+        $msg .= ' | ' . wp_json_encode($json['data']);
+      }
+      return new WP_Error('davipay_no_session', $msg);
     }
 
     return $session_id;
