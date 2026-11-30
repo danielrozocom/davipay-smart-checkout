@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Davipay Smart Checkout
  * Description: Shortcode + UI + Davipay Smart Checkout v2 usando sessionId (Apify). Panel de ajustes. Compatible con Elementor.
- * Version: 1.3.83
+ * Version: 1.3.84
  * Author: Daniel Rozo
  * Author URI: https://danielrozo.com/
  */
@@ -12,7 +12,7 @@ if (!defined('ABSPATH'))
 
 define('DAVIPAY_SCS_OPT_KEY', 'davipay_scs_settings');
 define('DAVIPAY_SCS_TRM_TRANSIENT', 'davipay_scs_trm_today');
-define('DAVIPAY_SCS_VERSION', '1.3.83');
+define('DAVIPAY_SCS_VERSION', '1.3.84');
 define('DAVIPAY_SCS_GITHUB_REPO', 'danielrozocom/davipay-smart-checkout');
 
 require_once plugin_dir_path(__FILE__) . 'includes/interface-payment-gateway.php';
@@ -41,14 +41,26 @@ function davipay_scs_check_github_update($transient)
   $remote_info = get_transient('davipay_scs_github_main_info');
 
   if ($remote_info === false) {
-    $raw_url  = 'https://raw.githubusercontent.com/' . DAVIPAY_SCS_GITHUB_REPO . '/main/davipay-smart-checkout.php?t=' . time();
-    $response = wp_remote_get($raw_url, [
+    $api_url  = 'https://api.github.com/repos/' . DAVIPAY_SCS_GITHUB_REPO . '/contents/davipay-smart-checkout.php?ref=main';
+    $response = wp_remote_get($api_url, [
       'timeout' => 10,
       'headers' => [
         'User-Agent'    => 'WordPress/' . get_bloginfo('version') . '; ' . home_url(),
+        'Accept'        => 'application/vnd.github.raw+json',
         'Cache-Control' => 'no-cache',
       ],
     ]);
+
+    if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
+      $raw_url  = 'https://raw.githubusercontent.com/' . DAVIPAY_SCS_GITHUB_REPO . '/main/davipay-smart-checkout.php?t=' . time();
+      $response = wp_remote_get($raw_url, [
+        'timeout' => 10,
+        'headers' => [
+          'User-Agent'    => 'WordPress/' . get_bloginfo('version') . '; ' . home_url(),
+          'Cache-Control' => 'no-cache',
+        ],
+      ]);
+    }
 
     if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200)
       return $transient;
