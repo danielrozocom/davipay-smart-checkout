@@ -1166,24 +1166,69 @@ function davipay_scs_field_methods_disable()
 {
   $s = davipay_scs_get_settings();
   $disabled = is_array($s['methods_disable'] ?? null) ? $s['methods_disable'] : [];
-  $methods = [
-    'TDC'  => 'Tarjeta de crédito / débito (TDC)',
-    'PSE'  => 'PSE (PSE)',
-    'CASH' => 'Efectivo (CASH)',
-    'DP'   => 'Daviplata (DP)',
-    'SP'   => 'SafetyPay / Otros (SP)',
+  $groups = [
+    'Tarjeta de crédito y/o débito (TDC)' => [
+      'TDC'  => 'Toda la categoría (TDC)',
+      'TDCN' => 'Tarjeta de crédito (TDCN)',
+      '3DS'  => 'Tarjeta de crédito 3DS (3DS)',
+      'OCP'  => 'One click payment (OCP)',
+      'VS'   => 'Visa (VS)',
+      'MC'   => 'Mastercard (MC)',
+      'DC'   => 'Diners Club (DC)',
+      'AM'   => 'American Express (AM)',
+      'COD'  => 'Codensa (COD)',
+      'EPM'  => 'EPM (EPM)',
+      'TY'   => 'Tuya (TY)',
+    ],
+    'Cuentas de ahorro y/o corriente (ACH)' => [
+      'ACH' => 'Toda la categoría (ACH)',
+      'PSE' => 'PSE (PSE)',
+      'CAH' => 'Cuentas de ahorro (CAH)',
+      'BBC' => 'Botón Bancolombia (BBC)',
+    ],
+    'Efectivo (CASH)' => [
+      'CASH' => 'Toda la categoría (CASH)',
+      'EF'   => 'Efecty (EF)',
+      'GA'   => 'Gana (GA)',
+      'PR'   => 'Punto Red (PR)',
+      'RS'   => 'Red Servi (RS)',
+      'SR'   => 'Sured (SR)',
+    ],
+    'Billeteras Digitales (WLL)' => [
+      'WLL' => 'Toda la categoría (WLL)',
+      'DP'  => 'Daviplata (DP)',
+    ],
+    'Puntos / Bonos redimibles (PBR)' => [
+      'PBR' => 'Toda la categoría (PBR)',
+      'MPD' => 'Davipuntos (MPD)',
+      'PCO' => 'Puntos Colombia (PCO)',
+    ],
+    'Métodos internacionales (MI)' => [
+      'MI' => 'Toda la categoría (MI)',
+      'PP' => 'PayPal (PP)',
+      'SP' => 'SafetyPay (SP)',
+    ],
+    'Productos Davivienda (PDD)' => [
+      'PDD' => 'Toda la categoría (PDD)',
+    ],
   ];
-  foreach ($methods as $code => $label) : ?>
-    <label style="display:block;margin-bottom:6px;">
-      <input type="checkbox"
-        name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[methods_disable][]"
-        value="<?php echo esc_attr($code); ?>"
-        <?php checked(in_array($code, $disabled, true)); ?> />
-      <?php echo esc_html($label); ?>
-    </label>
+
+  foreach ($groups as $group_label => $methods) : ?>
+    <div style="margin-bottom:12px;">
+      <strong style="display:block;margin-bottom:4px;"><?php echo esc_html($group_label); ?></strong>
+      <?php foreach ($methods as $code => $label) : ?>
+        <label style="display:inline-block;margin-right:14px;margin-bottom:4px;">
+          <input type="checkbox"
+            name="<?php echo esc_attr(DAVIPAY_SCS_OPT_KEY); ?>[methods_disable][]"
+            value="<?php echo esc_attr($code); ?>"
+            <?php checked(in_array($code, $disabled, true)); ?> />
+          <?php echo esc_html($label); ?>
+        </label>
+      <?php endforeach; ?>
+    </div>
   <?php endforeach; ?>
   <p class="description">
-    Opcional. Marca los medios de pago que deseas ocultar en el checkout (se envía como <code>methodsDisable</code> a Davipay).
+    Opcional. Marca las categorías o medios de pago específicos que deseas ocultar en el checkout (se envía como <code>methodsDisable</code> a Davipay).
   </p>
 <?php }
 
